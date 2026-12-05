@@ -40,7 +40,7 @@ jobs:
           
           echo "Running Repomix..."
           if ! repomix --output DOCS/repository_context.txt --style markdown --remove-empty-lines --verbose; then
-            echo "Error: Repomix command failed"
+            echo "Error: Repomix command failed" >&2
             # Print directory contents for debugging
             echo "DOCS directory contents:"
             ls -la DOCS/
@@ -49,7 +49,7 @@ jobs:
           
           echo "Verifying output file..."
           if [ ! -f "DOCS/repository_context.txt" ]; then
-            echo "Error: repository_context.txt was not created"
+            echo "Error: repository_context.txt was not created" >&2
             # Print directory contents for debugging
             echo "DOCS directory contents:"
             ls -la DOCS/
@@ -57,7 +57,7 @@ jobs:
           fi
           
           if [ ! -s "DOCS/repository_context.txt" ]; then
-            echo "Error: repository_context.txt is empty"
+            echo "Error: repository_context.txt is empty" >&2
             exit 1
           fi
           
@@ -79,18 +79,18 @@ jobs:
             
             # Stage only repository_context.txt to avoid unintended changes
             if ! git add DOCS/repository_context.txt; then
-              echo "Error: Failed to stage repository_context.txt"
+              echo "Error: Failed to stage repository_context.txt" >&2
               exit 1
             fi
             
             if ! git commit -m "docs: update repository context via Repomix [skip ci]"; then
-              echo "Error: Failed to create commit"
+              echo "Error: Failed to create commit" >&2
               exit 1
             fi
             
             echo "Pushing to main branch..."
             if ! git push; then
-              echo "Error: Failed to push changes"
+              echo "Error: Failed to push changes" >&2
               exit 1
             fi
             
