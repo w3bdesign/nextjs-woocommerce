@@ -14,7 +14,9 @@ interface ICartProps {
  */
 const Cart = ({ stickyNav }: ICartProps) => {
   const cart = useCartStore((state) => state.cart);
-  const productCount = cart?.totalProductsCount ?? 0;
+  // Unconfirmed cart page edits show at once; the server's count replaces them
+  const pendingCount = useCartStore((state) => state.pendingCount);
+  const productCount = pendingCount ?? cart?.totalProductsCount ?? 0;
 
   return (
     <Link href="/handlekurv" aria-label="Handlekurv">

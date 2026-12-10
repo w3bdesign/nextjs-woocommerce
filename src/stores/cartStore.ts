@@ -15,6 +15,12 @@ interface CartState {
   /** True while cart page edits are not yet confirmed by WooCommerce. Not persisted. */
   isSyncing: boolean;
   setSyncing: (isSyncing: boolean) => void;
+  /**
+   * Item count including cart page edits WooCommerce has not confirmed yet, so the
+   * header badge changes at once. Null when nothing is pending. Not persisted.
+   */
+  pendingCount: number | null;
+  setPendingCount: (pendingCount: number | null) => void;
   setCart: (cart: CartState['cart']) => void;
   updateCart: (newCart: NonNullable<CartState['cart']>) => void;
   syncWithWooCommerce: (cart: NonNullable<CartState['cart']>) => void;
@@ -28,6 +34,8 @@ export const useCartStore = create<CartState>()(
       isLoading: false,
       isSyncing: false,
       setSyncing: (isSyncing) => set({ isSyncing }),
+      pendingCount: null,
+      setPendingCount: (pendingCount) => set({ pendingCount }),
       setCart: (cart) => set({ cart }),
       updateCart: (newCart) => {
         set({ cart: newCart });
