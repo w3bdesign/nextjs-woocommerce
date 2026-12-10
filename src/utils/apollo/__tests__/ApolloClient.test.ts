@@ -101,6 +101,12 @@ describe('Apollo session afterware', () => {
     expect(JSON.parse(localStorage.getItem(SESSION_KEY) ?? '{}').token).toBe('fresh');
   });
 
+  it('stores the token when the stored session data has none', async () => {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ createdTime: Date.now() }));
+    await run({ 'woocommerce-session': 'fresh' });
+    expect(JSON.parse(localStorage.getItem(SESSION_KEY) ?? '{}').token).toBe('fresh');
+  });
+
   it('removes the session when the backend destroys it', async () => {
     storeSession('existing', DAY);
     await run({ 'woocommerce-session': 'false' });

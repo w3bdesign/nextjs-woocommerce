@@ -67,15 +67,14 @@ export const middleware = new ApolloLink((operation, forward) => {
   return forward(operation);
 });
 
-/** Token from the stored session JSON, or null if missing or unreadable. */
-const getStoredToken = (cachedWooSession: string | null): string | null => {
-  if (!cachedWooSession) return null;
-  try {
-    return (JSON.parse(cachedWooSession) as Partial<SessionData>).token ?? null;
-  } catch {
-    return null;
-  }
-};
+/**
+ * Token from the stored session JSON, or null if none is stored.
+ * The middleware has already parsed this string, so it is valid JSON here.
+ */
+const getStoredToken = (cachedWooSession: string | null): string | null =>
+  cachedWooSession
+    ? ((JSON.parse(cachedWooSession) as Partial<SessionData>).token ?? null)
+    : null;
 
 /**
  * Afterware operation.
