@@ -124,7 +124,7 @@ does not install the WordPress plugin.
 - Animations with Motion and Animate.css
 - Loading UI with `loading.tsx`
 - Fully responsive design
-- Category and product listings
+- Category and product listings (categories without products are hidden)
 - Show stock status
 - Pretty URLs with App Router file-based routing
 - Tailwind 3 for styling
