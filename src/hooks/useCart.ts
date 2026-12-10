@@ -35,6 +35,14 @@ const countItems = (items: IProductRootObject[]) =>
   items.reduce((sum, item) => sum + item.quantity, 0);
 
 /**
+ * Cart subtotal as the sum of the line subtotals, for while changes are pending.
+ * WooCommerce's subtotal is that same sum (shipping and coupons are not part of
+ * it), so the estimate matches what the server sends back.
+ */
+const sumSubtotals = (items: IProductRootObject[]) =>
+  items.reduce((sum, item) => sum + parsePrice(item.subtotal), 0).toFixed(2);
+
+/**
  * Cart data and actions for the cart and checkout pages.
  *
  * The cart lives in the browser's WooCommerce session, so the server cannot know its
@@ -152,9 +160,14 @@ export const useCart = () => {
     timerRef.current = setTimeout(flush, UPDATE_DELAY_MS);
   };
 
+  const items = applyPending(serverItems, pending);
+
   return {
-    items: applyPending(serverItems, pending),
-    total: data?.cart?.total || '0',
+    items,
+    // The server's subtotal once confirmed; until then, the sum of the shown lines
+    subtotal: Object.keys(pending).length
+      ? sumSubtotals(items)
+      : data?.cart?.subtotal || '0',
     isInitialLoad: !hasMounted || (loading && !data),
     isSyncing,
     hasError,

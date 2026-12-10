@@ -107,7 +107,10 @@ export interface IUpdateCartMutationArgs {
   variables: IUpdateCartVariables;
 }
 
-/** GET_CART result, also the input of getFormattedCart. WooCommerce sends `total` as a formatted string. */
+/**
+ * GET_CART result, also the input of getFormattedCart. WooCommerce sends `total`
+ * and `subtotal` as formatted strings.
+ */
 export interface IFormattedCartProps {
-  cart: { contents: { nodes: ICartItemNode[] }; total: string };
+  cart: { contents: { nodes: ICartItemNode[] }; total: string; subtotal: string };
 }

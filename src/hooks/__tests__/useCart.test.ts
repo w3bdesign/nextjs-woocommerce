@@ -37,7 +37,7 @@ const deferred = () => {
 };
 
 const setup = ({
-  data = { cart: { total: 'kr500.00', contents: { nodes } } } as unknown,
+  data = { cart: { total: 'kr549.00', subtotal: 'kr500.00', contents: { nodes } } } as unknown,
   loading = false,
   isUpdating = false,
   updateCart = vi.fn().mockResolvedValue({}),
@@ -76,10 +76,10 @@ describe('useCart', () => {
     expect(refetch).toHaveBeenCalledOnce();
   });
 
-  it('exposes the cart items and total', () => {
+  it("exposes the cart items and the server's subtotal (not the total)", () => {
     const { result } = setup();
     expect(result.current.items).toEqual(nodes);
-    expect(result.current.total).toBe('kr500.00');
+    expect(result.current.subtotal).toBe('kr500.00');
     expect(result.current.isInitialLoad).toBe(false);
     expect(result.current.isSyncing).toBe(false);
     expect(result.current.hasError).toBe(false);
@@ -90,12 +90,12 @@ describe('useCart', () => {
     const { result } = setup({ data: null, loading: true });
     expect(result.current.isInitialLoad).toBe(true);
     expect(result.current.items).toEqual([]);
-    expect(result.current.total).toBe('0');
+    expect(result.current.subtotal).toBe('0');
   });
 
   it('is in its initial load during server rendering, even with cached data', () => {
     vi.mocked(useCartQuery).mockReturnValue({
-      data: { cart: { total: 'kr500.00', contents: { nodes } } },
+      data: { cart: { total: 'kr549.00', subtotal: 'kr500.00', contents: { nodes } } },
       loading: false,
       refetch: vi.fn(),
     } as never);
@@ -125,6 +125,20 @@ describe('useCart', () => {
     const { result } = setup();
     act(() => result.current.setQuantity('a', 0));
     expect(result.current.items.map((item) => item.key)).toEqual(['b']);
+  });
+
+  it('updates the subtotal at once from the shown lines, then uses the server value', async () => {
+    const { result } = setup();
+
+    act(() => result.current.setQuantity('b', 5)); // kr100 + 5 × kr200
+    expect(result.current.subtotal).toBe('1100.00');
+    expect(formatPrice(result.current.subtotal)).toBe('kr 1 100,00');
+
+    act(() => result.current.setQuantity('a', 0));
+    expect(result.current.subtotal).toBe('1000.00');
+
+    await waitForSend();
+    expect(result.current.subtotal).toBe('kr500.00'); // the (mocked) server cart
   });
 
   it('sends quick changes together, once, with only the changed lines', async () => {

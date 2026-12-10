@@ -162,16 +162,19 @@ test.describe('Cart flow', () => {
     await increase.click();
 
     // Shown well before the backend could have answered, and the page stays usable
+    const subtotal = page.getByText('Subtotal').locator('xpath=following-sibling::*[1]');
     await expect(quantity).toHaveValue('3', { timeout: 1000 });
-    await expect(page.getByText('Oppdaterer…')).toBeVisible();
-    await expect(page.getByText('Oppdaterer handlekurv…')).toHaveCount(0);
+    await expect(subtotal).toHaveText('kr 2 097,00', { timeout: 1000 });
+    await expect(page.getByText(/Oppdaterer/)).toHaveCount(0);
     await expect(increase).toBeEnabled();
     await expect(page.getByRole('button', { name: 'GÅ TIL KASSE' })).toBeDisabled();
 
     // Once confirmed: the server's cart is shown, checkout is open again
-    await expect(page.getByText('Oppdaterer…')).toHaveCount(0, { timeout: 5000 });
+    await expect(page.getByRole('button', { name: 'GÅ TIL KASSE' })).toBeEnabled({
+      timeout: 5000,
+    });
     await expect(quantity).toHaveValue('3');
-    await expect(page.getByRole('button', { name: 'GÅ TIL KASSE' })).toBeEnabled();
+    await expect(subtotal).toHaveText('kr 2 097,00');
     const cartBadge = page
       .locator('a[href="/handlekurv"] span span')
       .filter({ visible: true })

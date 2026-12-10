@@ -16,7 +16,7 @@ import CartSummary from '@/components/Cart/CartSummary.component';
  */
 const CartContents = () => {
   const isCheckoutPage = usePathname() === '/kasse';
-  const { items, total, isInitialLoad, isSyncing, hasError, setQuantity } =
+  const { items, subtotal, isInitialLoad, isSyncing, hasError, setQuantity } =
     useCart();
 
   const renderBody = () => {
@@ -47,7 +47,7 @@ const CartContents = () => {
           ))}
         </ul>
         <CartSummary
-          total={total}
+          subtotal={subtotal}
           isSyncing={isSyncing}
           showCheckoutLink={!isCheckoutPage}
         />
