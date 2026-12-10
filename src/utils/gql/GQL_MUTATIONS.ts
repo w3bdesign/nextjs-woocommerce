@@ -1,4 +1,7 @@
-import { gql } from '@apollo/client';
+import { gql, type TypedDocumentNode } from '@apollo/client';
+
+import type { IFormattedCartProps, IUpdateCartVariables } from '@/types/graphql';
+import { CART_FIELDS } from '@/utils/gql/GQL_QUERIES';
 
 export const LOGIN_USER = gql`
   mutation Login($username: String!, $password: String!) {
@@ -82,99 +85,21 @@ export const CHECKOUT_MUTATION = gql`
     }
   }
 `;
-export const UPDATE_CART = gql`
-  mutation ($input: UpdateItemQuantitiesInput!) {
+
+/**
+ * Returns the whole updated cart. Because Cart is a cache singleton, Apollo writes
+ * it over the cached GET_CART result, so no refetch is needed.
+ */
+export const UPDATE_CART: TypedDocumentNode<
+  { updateItemQuantities: IFormattedCartProps | null },
+  IUpdateCartVariables
+> = gql`
+  mutation UPDATE_CART($input: UpdateItemQuantitiesInput!) {
     updateItemQuantities(input: $input) {
-      items {
-        key
-        product {
-          node {
-            id
-            databaseId
-            name
-            description
-            type
-            onSale
-            slug
-            averageRating
-            reviewCount
-            image {
-              id
-              sourceUrl
-              altText
-            }
-            galleryImages {
-              nodes {
-                id
-                sourceUrl
-                altText
-              }
-            }
-          }
-        }
-
-        variation {
-          node {
-            id
-            databaseId
-            name
-            description
-            type
-            onSale
-            price
-            regularPrice
-            salePrice
-            image {
-              id
-              sourceUrl
-              altText
-            }
-            attributes {
-              nodes {
-                id
-                attributeId
-                name
-                value
-              }
-            }
-          }
-        }
-        quantity
-        total
-        subtotal
-        subtotalTax
-      }
-      removed {
-        key
-        product {
-          node {
-            id
-            databaseId
-          }
-        }
-        variation {
-          node {
-            id
-            databaseId
-          }
-        }
-      }
-      updated {
-        key
-        product {
-          node {
-            id
-            databaseId
-          }
-        }
-
-        variation {
-          node {
-            id
-            databaseId
-          }
-        }
+      cart {
+        ...CartFields
       }
     }
   }
+  ${CART_FIELDS}
 `;

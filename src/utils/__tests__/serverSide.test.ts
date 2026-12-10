@@ -1,9 +1,10 @@
 // @vitest-environment node
-import { ApolloLink, Observable, execute, gql } from '@apollo/client';
+import { ApolloLink, execute, gql } from '@apollo/client';
 import type { ChangeEvent } from 'react';
+import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { afterware, middleware } from '@/utils/apollo/ApolloClient';
+import client, { afterware, middleware } from '@/utils/apollo/ApolloClient';
 import { handleQuantityChange } from '@/utils/functions/functions';
 import type { ICartItemNode } from '@/utils/functions/functions';
 
@@ -20,7 +21,7 @@ describe('on the server', () => {
       operation.setContext({
         response: { headers: new Headers({ 'woocommerce-session': 'server-token' }) },
       });
-      return Observable.of({ data: { ok: true } });
+      return of({ data: { ok: true } });
     });
 
     const data = await new Promise((resolve, reject) => {
@@ -30,7 +31,7 @@ describe('on the server', () => {
             ok
           }
         `,
-      }).subscribe({ next: (result) => resolve(result.data), error: reject });
+      }, { client }).subscribe({ next: (result) => resolve(result.data), error: reject });
     });
 
     expect(sentHeaders).toEqual({});

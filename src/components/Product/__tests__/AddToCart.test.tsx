@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useMutation } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AddToCart from '@/components/Product/AddToCart.component';
@@ -11,8 +11,8 @@ import { ADD_TO_CART } from '@/utils/gql/GQL_MUTATIONS';
 import { GET_CART } from '@/utils/gql/GQL_QUERIES';
 
 vi.mock('@/hooks/useCartQuery', () => ({ useCartQuery: vi.fn() }));
-vi.mock('@apollo/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@apollo/client')>()),
+vi.mock('@apollo/client/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@apollo/client/react')>()),
   useMutation: vi.fn(),
 }));
 

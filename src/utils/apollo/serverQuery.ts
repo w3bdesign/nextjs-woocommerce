@@ -1,9 +1,9 @@
 import {
   ApolloClient,
   InMemoryCache,
-  createHttpLink,
   type OperationVariables,
   type TypedDocumentNode,
+  HttpLink,
 } from '@apollo/client';
 import type { DocumentNode } from 'graphql';
 
@@ -16,7 +16,7 @@ import type { DocumentNode } from 'graphql';
  */
 const serverClient = new ApolloClient({
   ssrMode: true,
-  link: createHttpLink({
+  link: new HttpLink({
     uri: process.env.NEXT_PUBLIC_GRAPHQL_URL,
     fetch,
   }),
@@ -34,4 +34,5 @@ export const serverQuery = <
     query,
     variables,
     fetchPolicy: 'no-cache',
-  });
+  } as ApolloClient.QueryOptions<TData, TVariables>);
+

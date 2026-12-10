@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { ApolloError } from '@apollo/client';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
@@ -29,8 +29,8 @@ interface IProductData {
 
 /** WPGraphQL reports an unknown slug as a GraphQL error on the `product` field. */
 const isProductNotFoundError = (error: unknown) =>
-  error instanceof ApolloError &&
-  error.graphQLErrors.some(
+  CombinedGraphQLErrors.is(error) &&
+  error.errors.some(
     ({ message, path }) =>
       path?.[0] === 'product' && /no product id was found/i.test(message),
   );

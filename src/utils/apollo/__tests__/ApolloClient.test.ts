@@ -1,4 +1,5 @@
-import { ApolloClient, ApolloLink, Observable, execute, gql } from '@apollo/client';
+import { ApolloClient, ApolloLink, execute, gql } from '@apollo/client';
+import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
 import client, { afterware, middleware } from '@/utils/apollo/ApolloClient';
@@ -19,12 +20,12 @@ const run = (responseHeaders: Record<string, string> = {}) => {
   const backend = new ApolloLink((operation) => {
     sentHeaders = operation.getContext().headers;
     operation.setContext({ response: { headers: new Headers(responseHeaders) } });
-    return Observable.of({ data: { ok: true } });
+    return of({ data: { ok: true } });
   });
 
   return new Promise<{ sentHeaders: Record<string, string>; data: unknown }>(
     (resolve, reject) => {
-      execute(middleware.concat(afterware.concat(backend)), { query: QUERY }).subscribe({
+      execute(middleware.concat(afterware.concat(backend)), { query: QUERY }, { client }).subscribe({
         next: ({ data }) => resolve({ sentHeaders, data }),
         error: reject,
       });

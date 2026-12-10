@@ -1,8 +1,7 @@
 'use client';
-
 // Imports
 import { useState } from 'react';
-import { useMutation } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
 import { v4 as uuidv4 } from 'uuid';
 
 // Components

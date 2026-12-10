@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useMutation } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import CheckoutForm from '@/components/Checkout/CheckoutForm.component';
@@ -11,8 +11,8 @@ vi.mock('@/hooks/useCartQuery', () => ({ useCartQuery: vi.fn() }));
 vi.mock('@/components/Cart/CartContents.component', () => ({
   default: () => <div>Handlekurvinnhold</div>,
 }));
-vi.mock('@apollo/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@apollo/client')>()),
+vi.mock('@apollo/client/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@apollo/client/react')>()),
   useMutation: vi.fn(),
 }));
 

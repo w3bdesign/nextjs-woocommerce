@@ -1,13 +1,13 @@
 import { renderHook } from '@testing-library/react';
-import { useQuery } from '@apollo/client';
+import { useQuery } from '@apollo/client/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useCartQuery } from '@/hooks/useCartQuery';
 import { useCartStore } from '@/stores/cartStore';
 import { GET_CART } from '@/utils/gql/GQL_QUERIES';
 
-vi.mock('@apollo/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@apollo/client')>()),
+vi.mock('@apollo/client/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@apollo/client/react')>()),
   useQuery: vi.fn(),
 }));
 

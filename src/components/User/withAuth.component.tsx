@@ -1,8 +1,7 @@
 'use client';
-
 import { redirect } from 'next/navigation';
 import { ComponentType } from 'react';
-import { useQuery } from '@apollo/client';
+import { useQuery } from '@apollo/client/react';
 import { GET_CURRENT_USER } from '@/utils/gql/GQL_QUERIES';
 import LoadingSpinner from '@/components/LoadingSpinner/LoadingSpinner.component';
 
@@ -18,7 +17,9 @@ import LoadingSpinner from '@/components/LoadingSpinner/LoadingSpinner.component
  */
 const withAuth = <P extends object>(WrappedComponent: ComponentType<P>) => {
   const Wrapper = (props: P) => {
-    const { data, loading, error } = useQuery(GET_CURRENT_USER, {
+    const { data, loading, error } = useQuery<{
+      customer: { id: string } | null;
+    }>(GET_CURRENT_USER, {
       errorPolicy: 'all',
       fetchPolicy: 'cache-and-network',
     });

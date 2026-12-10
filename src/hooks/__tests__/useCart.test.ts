@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { useMutation } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useCart } from '@/hooks/useCart';
@@ -9,8 +9,8 @@ import { useCartQuery } from '@/hooks/useCartQuery';
 import { UPDATE_CART } from '@/utils/gql/GQL_MUTATIONS';
 
 vi.mock('@/hooks/useCartQuery', () => ({ useCartQuery: vi.fn() }));
-vi.mock('@apollo/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@apollo/client')>()),
+vi.mock('@apollo/client/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@apollo/client/react')>()),
   useMutation: vi.fn(),
 }));
 

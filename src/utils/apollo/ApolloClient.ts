@@ -3,9 +3,10 @@
 import {
   ApolloClient,
   InMemoryCache,
-  createHttpLink,
   ApolloLink,
+  HttpLink,
 } from '@apollo/client';
+import { map } from 'rxjs';
 
 import { useCartStore } from '@/stores/cartStore';
 
@@ -82,7 +83,7 @@ const getStoredToken = (cachedWooSession: string | null): string | null =>
  * This catches the incoming session token and stores it in localStorage, for future GraphQL requests.
  */
 export const afterware = new ApolloLink((operation, forward) =>
-  forward(operation).map((response) => {
+  forward(operation).pipe(map((response) => {
     /**
      * Check for session header and update session in local storage accordingly.
      */
@@ -109,24 +110,41 @@ export const afterware = new ApolloLink((operation, forward) =>
     }
 
     return response;
-  }),
+  })),
 );
 
 const isServerSide = globalThis.window === undefined;
+
+/**
+ * WooGraphQL's Cart has no `id`. `keyFields: []` makes it a singleton (`Cart:{}`),
+ * so the cart returned by UPDATE_CART overwrites the cart GET_CART reads, and every
+ * cart view updates without a refetch. `contents` is a plain connection object
+ * without an id; `merge: false` replaces it with the incoming one.
+ */
+export const createCache = () =>
+  new InMemoryCache({
+    typePolicies: {
+      Cart: {
+        keyFields: [],
+        fields: { contents: { merge: false } },
+      },
+    },
+  });
 
 // Apollo GraphQL client.
 const client = new ApolloClient({
   ssrMode: isServerSide,
   link: middleware.concat(
     afterware.concat(
-      createHttpLink({
+      new HttpLink({
         uri: process.env.NEXT_PUBLIC_GRAPHQL_URL,
         fetch,
         credentials: 'include', // Include cookies for authentication
       }),
     ),
   ),
-  cache: new InMemoryCache(),
+  cache: createCache(),
 });
 
 export default client;
+

@@ -1,6 +1,5 @@
 'use client';
-
-import { useQuery } from '@apollo/client';
+import { useQuery } from '@apollo/client/react';
 import { GET_CUSTOMER_ORDERS } from '@/utils/gql/GQL_QUERIES';
 import LoadingSpinner from '@/components/LoadingSpinner/LoadingSpinner.component';
 
@@ -18,7 +17,9 @@ interface Order {
  * @returns {JSX.Element} - Rendered component with order history
  */
 const CustomerAccount = () => {
-  const { loading, error, data } = useQuery(GET_CUSTOMER_ORDERS);
+  const { loading, error, data } = useQuery<{
+    customer: { orders: { nodes: Order[] } | null } | null;
+  }>(GET_CUSTOMER_ORDERS);
 
   if (loading) return <LoadingSpinner />;
   if (error) return <p>Error: {error.message}</p>;

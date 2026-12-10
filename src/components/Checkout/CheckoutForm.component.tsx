@@ -1,9 +1,8 @@
 'use client';
-
 /*eslint complexity: ["error", 20]*/
 // Imports
 import { useState, useEffect } from 'react';
-import { useMutation, ApolloError } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
 
 // Components
 import Billing from '@/components/Checkout/Billing.component';
@@ -23,7 +22,7 @@ import type { ICheckoutDataProps } from '@/types/checkout';
 
 const CheckoutForm = () => {
   const { cart, clearWooCommerceSession } = useCartStore();
-  const [requestError, setRequestError] = useState<ApolloError | null>(null);
+  const [requestError, setRequestError] = useState<Error | null>(null);
   const [orderCompleted, setorderCompleted] = useState<boolean>(false);
 
   // Get cart data query
