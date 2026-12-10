@@ -1,5 +1,6 @@
 import Image from 'next/image';
 
+import QuantityStepper from '@/components/UI/QuantityStepper.component';
 import type { IProductRootObject } from '@/utils/functions/functions';
 import { formatPrice, formatUnitPrice } from '@/utils/functions/price';
 
@@ -8,9 +9,6 @@ interface ICartItemProps {
   /** Set the line to an exact quantity; 0 removes it. */
   onQuantityChange: (quantity: number) => void;
 }
-
-const stepperButtonClasses =
-  'flex h-full w-10 items-center justify-center text-lg text-text transition-colors hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40';
 
 /**
  * A single cart line: thumbnail, name, prices, quantity stepper and remove button.
@@ -70,45 +68,12 @@ const CartItem = ({ item, onQuantityChange }: ICartItemProps) => {
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <div className="inline-flex h-10 items-center overflow-hidden rounded-md border border-border">
-            <button
-              type="button"
-              className={stepperButtonClasses}
-              onClick={() => onQuantityChange(item.quantity - 1)}
-              disabled={item.quantity <= 1}
-              aria-label={`Reduser antall ${name}`}
-            >
-              −
-            </button>
-            <input
-              type="number"
-              min="1"
-              inputMode="numeric"
-              value={item.quantity}
-              onChange={(event) => {
-                const rawValue = event.target.value.trim();
-                // An emptied or invalid field falls back to 1 rather than removing the line
-                if (!/^\d+$/.test(rawValue)) {
-                  onQuantityChange(1);
-                  return;
-                }
-                const quantity = Number.parseInt(rawValue, 10);
-                onQuantityChange(
-                  Number.isSafeInteger(quantity) && quantity >= 1 ? quantity : 1,
-                );
-              }}
-              className="h-full w-12 border-x border-border bg-transparent text-center text-sm text-text focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-              aria-label={`Antall ${name}`}
-            />
-            <button
-              type="button"
-              className={stepperButtonClasses}
-              onClick={() => onQuantityChange(item.quantity + 1)}
-              aria-label={`Øk antall ${name}`}
-            >
-              +
-            </button>
-          </div>
+          {/* Typing an empty or invalid value gives 1; only the remove button removes the line */}
+          <QuantityStepper
+            value={item.quantity}
+            onChange={onQuantityChange}
+            name={name}
+          />
 
           <button
             type="button"

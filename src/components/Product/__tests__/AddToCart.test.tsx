@@ -71,8 +71,17 @@ describe('AddToCart', () => {
     expect(lastOptions().variables.input).toEqual({
       clientMutationId: expect.any(String),
       productId: 13,
+      quantity: 1,
     });
     expect(lastOptions().refetchQueries).toEqual([{ query: GET_CART }]);
+  });
+
+  it('adds the chosen quantity', () => {
+    vi.mocked(useCartQuery).mockReturnValue({ refetch: vi.fn() } as never);
+    vi.mocked(useMutation).mockReturnValue([vi.fn(), { loading: false }] as never);
+    render(<AddToCart product={product} quantity={4} />);
+
+    expect(lastOptions().variables.input).toMatchObject({ productId: 13, quantity: 4 });
   });
 
   it('includes the selected variation', () => {

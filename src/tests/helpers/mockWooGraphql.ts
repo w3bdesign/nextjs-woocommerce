@@ -152,7 +152,8 @@ export const mockWooGraphql = async (
 
     if (/addToCart\s*\(/.test(query)) {
       state.requests.push('addToCart');
-      state.quantity += 1;
+      // Like WooCommerce: add the requested quantity, 1 when none is given
+      state.quantity += Number(variables?.input?.quantity ?? 1);
       return json(route, {
         data: {
           addToCart: {

@@ -10,6 +10,7 @@ import { formatPrice } from '@/utils/functions/price';
 
 // Components
 import AddToCart from '@/components/Product/AddToCart.component';
+import QuantityStepper from '@/components/UI/QuantityStepper.component';
 
 // Types
 import type { ISingleProductProps, ISingleProduct } from '@/types/product';
@@ -162,6 +163,8 @@ const ProductDetails = ({
   descriptionText,
   selectedVariation,
   onSelectVariation,
+  quantity,
+  onQuantityChange,
 }: {
   product: ISingleProduct;
   hasVariations: boolean;
@@ -172,8 +175,19 @@ const ProductDetails = ({
   descriptionText: string | null;
   selectedVariation: number | undefined;
   onSelectVariation: (id: number) => void;
+  quantity: number;
+  onQuantityChange: (quantity: number) => void;
 }) => {
   const resolvedVariationId = hasVariations ? selectedVariation : void 0;
+  // Stock of what would be bought; no limit when WooCommerce does not track it
+  const stock = hasVariations
+    ? product.variations?.nodes.find(
+        ({ databaseId }) => databaseId === resolvedVariationId,
+      )?.stockQuantity
+    : product.stockQuantity;
+  const maxQuantity = stock && stock > 0 ? stock : undefined;
+  const clampedQuantity =
+    maxQuantity === undefined ? quantity : Math.min(quantity, maxQuantity);
 
   return (
     <div className="flex flex-col">
@@ -206,12 +220,21 @@ const ProductDetails = ({
         />
       )}
 
-      <div className="w-full mx-auto md:mx-0 max-w-56">
-        <AddToCart
-          product={product}
-          variationId={resolvedVariationId}
-          fullWidth={true}
+      <div className="w-full mx-auto md:mx-0 max-w-56 flex items-center gap-3">
+        <QuantityStepper
+          value={clampedQuantity}
+          onChange={onQuantityChange}
+          name={product.name}
+          max={maxQuantity}
         />
+        <div className="flex-1">
+          <AddToCart
+            product={product}
+            variationId={resolvedVariationId}
+            quantity={clampedQuantity}
+            fullWidth={true}
+          />
+        </div>
       </div>
     </div>
   );
@@ -232,10 +255,12 @@ const SingleProduct = ({ product }: ISingleProductProps) => {
 
   // Reset user selection when the product changes (new product = new default)
   const productId = product.databaseId;
+  const [quantity, setQuantity] = useState(1);
   const [prevProductId, setPrevProductId] = useState(productId);
   if (productId !== prevProductId) {
     setPrevProductId(productId);
     setUserSelectedVariation(undefined);
+    setQuantity(1);
   }
 
   const price = formatPrice(product.price);
@@ -258,6 +283,8 @@ const SingleProduct = ({ product }: ISingleProductProps) => {
             descriptionText={descriptionText}
             selectedVariation={selectedVariation}
             onSelectVariation={setUserSelectedVariation}
+            quantity={quantity}
+            onQuantityChange={setQuantity}
           />
         </div>
       </div>
