@@ -7,6 +7,8 @@ import {
   ApolloLink,
 } from '@apollo/client';
 
+import { useCartStore } from '@/stores/cartStore';
+
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
 
 // Versioned localStorage keys to prevent crashes on schema changes
@@ -45,6 +47,8 @@ export const middleware = new ApolloLink((operation, forward) => {
       // If it is, delete it
       localStorage.removeItem(WOO_SESSION_KEY);
       localStorage.setItem(WOOCOMMERCE_CART_KEY, JSON.stringify({}));
+      // Also clear the persisted cart store, which the header badge reads
+      useCartStore.getState().setCart(null);
     } else {
       // If it's not, use the token
       headers['woocommerce-session'] = `Session ${token}`;
@@ -62,6 +66,16 @@ export const middleware = new ApolloLink((operation, forward) => {
 
   return forward(operation);
 });
+
+/** Token from the stored session JSON, or null if missing or unreadable. */
+const getStoredToken = (cachedWooSession: string | null): string | null => {
+  if (!cachedWooSession) return null;
+  try {
+    return (JSON.parse(cachedWooSession) as Partial<SessionData>).token ?? null;
+  } catch {
+    return null;
+  }
+};
 
 /**
  * Afterware operation.
@@ -86,8 +100,8 @@ export const afterware = new ApolloLink((operation, forward) =>
       if ('false' === session) {
         // Remove session data if session destroyed.
         localStorage.removeItem(WOO_SESSION_KEY);
-        // Update session new data if changed.
-      } else if (!cachedWooSession) {
+        // Store the session if it is new or the server issued a different token.
+      } else if (getStoredToken(cachedWooSession) !== session) {
         localStorage.setItem(
           WOO_SESSION_KEY,
           JSON.stringify({ token: session, createdTime: Date.now() }),

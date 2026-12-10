@@ -24,14 +24,20 @@ export const useCartQuery = ({ clearEmptyCart = false } = {}) => {
     const updatedCart = getFormattedCart(data);
     if (updatedCart) {
       syncWithWooCommerce(updatedCart);
-    } else if (clearEmptyCart && !data.cart.contents?.nodes?.length) {
-      clearWooCommerceSession();
+    } else if (!data.cart.contents?.nodes?.length) {
+      // The server cart is empty: drop any stale persisted cart so the header badge matches.
+      if (clearEmptyCart) {
+        clearWooCommerceSession();
+      } else {
+        setCart(null);
+      }
     }
   }, [
     data,
     loading,
     error,
     clearEmptyCart,
+    setCart,
     syncWithWooCommerce,
     clearWooCommerceSession,
   ]);
