@@ -22,7 +22,7 @@ const item = (key: string, name: string, quantity = 1) =>
 const mockCart = (overrides: Partial<ReturnType<typeof useCart>> = {}) => {
   const value = {
     items: [],
-    total: '0',
+    subtotal: '0',
     isInitialLoad: false,
     isSyncing: false,
     hasError: false,
@@ -59,7 +59,7 @@ describe('CartContents', () => {
   it('lists every cart item with the subtotal and checkout link', () => {
     mockCart({
       items: [item('a', 'Shirt'), item('b', 'Hoodie', 2)],
-      total: 'kr300.00',
+      subtotal: 'kr300.00',
     });
     render(<CartContents />);
 
@@ -75,7 +75,7 @@ describe('CartContents', () => {
 
   it('hides the checkout link on the checkout page', () => {
     vi.mocked(usePathname).mockReturnValue('/kasse');
-    mockCart({ items: [item('a', 'Shirt')], total: 'kr100.00' });
+    mockCart({ items: [item('a', 'Shirt')], subtotal: 'kr100.00' });
     render(<CartContents />);
 
     expect(screen.queryByRole('button', { name: 'GÅ TIL KASSE' })).not.toBeInTheDocument();
@@ -96,14 +96,14 @@ describe('CartContents', () => {
     expect(setQuantity).toHaveBeenCalledWith('a', 0);
   });
 
-  it('keeps the cart usable while syncing: no overlay, controls enabled', () => {
-    mockCart({ items: [item('a', 'Shirt', 2)], isSyncing: true });
+  it('keeps the cart usable while syncing: no overlay or hint, controls enabled', () => {
+    mockCart({ items: [item('a', 'Shirt', 2)], subtotal: '200.00', isSyncing: true });
     render(<CartContents />);
 
-    expect(screen.queryByText('Oppdaterer handlekurv…')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Oppdaterer/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Øk antall Shirt' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Reduser antall Shirt' })).toBeEnabled();
-    expect(screen.getByText('Oppdaterer…')).toBeInTheDocument();
+    expect(screen.getAllByText('kr 200,00').length).toBeGreaterThan(0);
   });
 
   it('reports a failed update', () => {
@@ -123,31 +123,25 @@ describe('CartContents', () => {
 });
 
 describe('CartSummary', () => {
-  it('formats the total and links to checkout', () => {
-    render(<CartSummary total="kr1 398,00" showCheckoutLink />);
+  it('formats the subtotal and links to checkout', () => {
+    render(<CartSummary subtotal="kr1 398,00" showCheckoutLink />);
     expect(screen.getByText('Subtotal')).toBeInTheDocument();
     expect(screen.getByText('kr 1 398,00')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'GÅ TIL KASSE' })).toBeInTheDocument();
   });
 
   it('can hide the checkout link', () => {
-    render(<CartSummary total="0" showCheckoutLink={false} />);
+    render(<CartSummary subtotal="0" showCheckoutLink={false} />);
     expect(screen.getByText('kr 0,00')).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('dims the total and holds checkout while changes are unconfirmed', () => {
-    render(<CartSummary total="kr300.00" showCheckoutLink isSyncing />);
+  it('shows the subtotal plainly but holds checkout while changes are unconfirmed', () => {
+    render(<CartSummary subtotal="300.00" showCheckoutLink isSyncing />);
 
-    expect(screen.getByText('Oppdaterer…')).toBeInTheDocument();
-    expect(screen.getByText('kr 300,00')).toHaveClass('opacity-60');
+    expect(screen.queryByText(/Oppdaterer/)).not.toBeInTheDocument();
+    expect(screen.getByText('kr 300,00')).not.toHaveClass('opacity-60');
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'GÅ TIL KASSE' })).toBeDisabled();
-  });
-
-  it('shows no updating hint when the cart is confirmed', () => {
-    render(<CartSummary total="kr300.00" showCheckoutLink />);
-    expect(screen.queryByText('Oppdaterer…')).not.toBeInTheDocument();
-    expect(screen.getByText('kr 300,00')).not.toHaveClass('opacity-60');
   });
 });

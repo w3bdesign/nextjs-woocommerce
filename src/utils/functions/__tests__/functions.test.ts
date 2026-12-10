@@ -64,7 +64,7 @@ describe('getFormattedCart', () => {
   it('returns undefined for an empty or missing cart', () => {
     expect(getFormattedCart(undefined as unknown as IFormattedCartProps)).toBeUndefined();
     expect(
-      getFormattedCart({ cart: { contents: { nodes: [] }, total: 'kr0.00' } }),
+      getFormattedCart({ cart: { contents: { nodes: [] }, total: 'kr0.00', subtotal: 'kr0.00' } }),
     ).toBeUndefined();
   });
 
