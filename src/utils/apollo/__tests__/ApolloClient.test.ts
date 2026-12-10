@@ -1,7 +1,8 @@
-import { ApolloClient, ApolloLink, Observable, execute, gql } from '@apollo/client';
+import { ApolloClient, ApolloLink, execute, gql } from '@apollo/client';
+import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
-import client, { afterware, middleware } from '@/utils/apollo/ApolloClient';
+import client, { afterware, middleware, readSession } from '@/utils/apollo/ApolloClient';
 import { useCartStore } from '@/stores/cartStore';
 
 const SESSION_KEY = 'woo-session:v1';
@@ -19,12 +20,12 @@ const run = (responseHeaders: Record<string, string> = {}) => {
   const backend = new ApolloLink((operation) => {
     sentHeaders = operation.getContext().headers;
     operation.setContext({ response: { headers: new Headers(responseHeaders) } });
-    return Observable.of({ data: { ok: true } });
+    return of({ data: { ok: true } });
   });
 
   return new Promise<{ sentHeaders: Record<string, string>; data: unknown }>(
     (resolve, reject) => {
-      execute(middleware.concat(afterware.concat(backend)), { query: QUERY }).subscribe({
+      execute(middleware.concat(afterware.concat(backend)), { query: QUERY }, { client }).subscribe({
         next: ({ data }) => resolve({ sentHeaders, data }),
         error: reject,
       });
@@ -68,6 +69,35 @@ describe('Apollo session middleware', () => {
     localStorage.setItem(SESSION_KEY, JSON.stringify({ createdTime: Date.now() }));
     const { sentHeaders } = await run();
     expect(sentHeaders).toEqual({});
+  });
+
+  it.each([
+    ['corrupt JSON', '{"token":"abc"'],
+    ['null', 'null'],
+    ['a plain string', '"abc"'],
+    ['a non-string token', JSON.stringify({ token: 5, createdTime: Date.now() })],
+    ['a missing time', JSON.stringify({ token: 'abc' })],
+  ])('treats %s as no session, keeps requests working and stores a fresh one', async (_case, raw) => {
+    localStorage.setItem(SESSION_KEY, raw);
+
+    const { sentHeaders, data } = await run({ 'woocommerce-session': 'fresh' });
+
+    expect(sentHeaders).toEqual({});
+    expect(data).toEqual({ ok: true });
+    expect(readSession(localStorage.getItem(SESSION_KEY))?.token).toBe('fresh');
+  });
+});
+
+describe('readSession', () => {
+  it('returns a valid stored session', () => {
+    expect(readSession(JSON.stringify({ token: 'abc', createdTime: 1 }))).toEqual({
+      token: 'abc',
+      createdTime: 1,
+    });
+  });
+
+  it('returns null when nothing is stored', () => {
+    expect(readSession(null)).toBeNull();
   });
 });
 

@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useMutation } from '@apollo/client';
+import { renderToString } from 'react-dom/server';
+import { useMutation } from '@apollo/client/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AddToCart from '@/components/Product/AddToCart.component';
@@ -11,8 +12,8 @@ import { ADD_TO_CART } from '@/utils/gql/GQL_MUTATIONS';
 import { GET_CART } from '@/utils/gql/GQL_QUERIES';
 
 vi.mock('@/hooks/useCartQuery', () => ({ useCartQuery: vi.fn() }));
-vi.mock('@apollo/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@apollo/client')>()),
+vi.mock('@apollo/client/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@apollo/client/react')>()),
   useMutation: vi.fn(),
 }));
 
@@ -44,6 +45,20 @@ describe('AddToCart', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('renders disabled on the server, so a click before hydration is never lost', () => {
+    vi.mocked(useCartQuery).mockReturnValue({ refetch: vi.fn() } as never);
+    vi.mocked(useMutation).mockReturnValue([vi.fn(), { loading: false }] as never);
+
+    const html = renderToString(<AddToCart product={product} />);
+
+    expect(html).toMatch(/<button[^>]*disabled/);
+  });
+
+  it('is enabled once the page has hydrated', () => {
+    setup();
+    expect(screen.getByRole('button', { name: 'KJØP' })).toBeEnabled();
   });
 
   it('adds a simple product to the cart', async () => {

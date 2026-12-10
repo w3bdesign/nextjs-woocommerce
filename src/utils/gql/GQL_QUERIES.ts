@@ -1,4 +1,6 @@
-import { gql } from '@apollo/client';
+import { gql, type TypedDocumentNode } from '@apollo/client';
+
+import type { IFormattedCartProps } from '@/types/graphql';
 
 export const GET_SINGLE_PRODUCT = gql`
   query Product($slug: ID!) {
@@ -212,87 +214,99 @@ export const GET_PRODUCTS_FROM_CATEGORY = gql`
   }
 `;
 
-export const GET_CART = gql`
+/**
+ * Every cart field the app reads. GET_CART and UPDATE_CART both select it, so the
+ * cart returned by a mutation replaces the cached cart (Cart is a cache singleton,
+ * see ApolloClient.ts).
+ */
+export const CART_FIELDS = gql`
+  fragment CartFields on Cart {
+    contents {
+      nodes {
+        key
+        product {
+          node {
+            id
+            databaseId
+            name
+            description
+            type
+            onSale
+            slug
+            averageRating
+            reviewCount
+            image {
+              id
+              sourceUrl
+              srcSet
+              altText
+              title
+            }
+            galleryImages {
+              nodes {
+                id
+                sourceUrl
+                srcSet
+                altText
+                title
+              }
+            }
+          }
+        }
+        variation {
+          node {
+            id
+            databaseId
+            name
+            description
+            type
+            onSale
+            price
+            regularPrice
+            salePrice
+            image {
+              id
+              sourceUrl
+              srcSet
+              altText
+              title
+            }
+            attributes {
+              nodes {
+                id
+                name
+                value
+              }
+            }
+          }
+        }
+        quantity
+        total
+        subtotal
+        subtotalTax
+      }
+    }
+
+    subtotal
+    subtotalTax
+    shippingTax
+    shippingTotal
+    total
+    totalTax
+    feeTax
+    feeTotal
+    discountTax
+    discountTotal
+  }
+`;
+
+export const GET_CART: TypedDocumentNode<IFormattedCartProps> = gql`
   query GET_CART {
     cart {
-      contents {
-        nodes {
-          key
-          product {
-            node {
-              id
-              databaseId
-              name
-              description
-              type
-              onSale
-              slug
-              averageRating
-              reviewCount
-              image {
-                id
-                sourceUrl
-                srcSet
-                altText
-                title
-              }
-              galleryImages {
-                nodes {
-                  id
-                  sourceUrl
-                  srcSet
-                  altText
-                  title
-                }
-              }
-            }
-          }
-          variation {
-            node {
-              id
-              databaseId
-              name
-              description
-              type
-              onSale
-              price
-              regularPrice
-              salePrice
-              image {
-                id
-                sourceUrl
-                srcSet
-                altText
-                title
-              }
-              attributes {
-                nodes {
-                  id
-                  name
-                  value
-                }
-              }
-            }
-          }
-          quantity
-          total
-          subtotal
-          subtotalTax
-        }
-      }
-
-      subtotal
-      subtotalTax
-      shippingTax
-      shippingTotal
-      total
-      totalTax
-      feeTax
-      feeTotal
-      discountTax
-      discountTotal
+      ...CartFields
     }
   }
+  ${CART_FIELDS}
 `;
 
 export const GET_CURRENT_USER = gql`

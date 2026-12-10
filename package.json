@@ -34,7 +34,7 @@
   "author": "w3bdesign",
   "license": "AGPL-3.0",
   "dependencies": {
-    "@apollo/client": "^3.14.1",
+    "@apollo/client": "^4.3.9",
     "algoliasearch": "^5.59.0",
     "graphql": "^17.0.2",
     "motion": "^14.14.0",
@@ -43,13 +43,14 @@
     "react-dom": "19.3.1",
     "react-hook-form": "^7.91.0",
     "react-instantsearch": "^7.52.0",
+    "rxjs": "^7.8.2",
     "sharp": "^0.35.5",
     "uuid": "^14.0.3",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@lhci/cli": "^0.16.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.65.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",

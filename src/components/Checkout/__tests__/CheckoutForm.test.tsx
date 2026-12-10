@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useMutation } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import CheckoutForm from '@/components/Checkout/CheckoutForm.component';
@@ -11,8 +11,8 @@ vi.mock('@/hooks/useCartQuery', () => ({ useCartQuery: vi.fn() }));
 vi.mock('@/components/Cart/CartContents.component', () => ({
   default: () => <div>Handlekurvinnhold</div>,
 }));
-vi.mock('@apollo/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@apollo/client')>()),
+vi.mock('@apollo/client/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@apollo/client/react')>()),
   useMutation: vi.fn(),
 }));
 
@@ -30,8 +30,12 @@ const FIELDS: Record<string, string> = {
 
 type CheckoutOptions = { onCompleted: () => void; onError: (error: Error) => void };
 
-const setup = ({ cart = CART as typeof CART | null, loading = false } = {}) => {
-  useCartStore.setState({ cart });
+const setup = ({
+  cart = CART as typeof CART | null,
+  loading = false,
+  isSyncing = false,
+} = {}) => {
+  useCartStore.setState({ cart, isSyncing });
   const checkout = vi.fn();
   const refetch = vi.fn();
   vi.mocked(useCartQuery).mockReturnValue({ refetch } as never);
@@ -129,5 +133,21 @@ describe('CheckoutForm', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('En feil har oppstått.');
     expect(screen.getByRole('button', { name: 'BESTILL' })).toBeInTheDocument();
     expect(refetch).toHaveBeenCalledOnce();
+  });
+
+  it('does not order while cart changes are still being saved', async () => {
+    const { checkout } = setup({ isSyncing: true });
+    for (const [label, value] of Object.entries(FIELDS)) {
+      fireEvent.change(screen.getByLabelText(new RegExp(`^${label}`)), {
+        target: { value },
+      });
+    }
+
+    expect(screen.getByRole('button', { name: 'BESTILL' })).toBeDisabled();
+    // Even a submit that gets past the disabled button (e.g. Enter in a field) is ignored
+    fireEvent.submit(screen.getByRole('button', { name: 'BESTILL' }).closest('form')!);
+
+    await act(async () => {});
+    expect(checkout).not.toHaveBeenCalled();
   });
 });

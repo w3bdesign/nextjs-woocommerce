@@ -3,9 +3,10 @@
 import {
   ApolloClient,
   InMemoryCache,
-  createHttpLink,
   ApolloLink,
+  HttpLink,
 } from '@apollo/client';
+import { map } from 'rxjs';
 
 import { useCartStore } from '@/stores/cartStore';
 
@@ -21,6 +22,26 @@ interface SessionData {
 }
 
 /**
+ * The stored WooCommerce session, or null when there is none or it is unusable:
+ * corrupt JSON, `null`, or an object without a string token and numeric time.
+ * Never throws, so a broken value cannot break every GraphQL request; the next
+ * response then stores a fresh session.
+ */
+export const readSession = (raw: string | null): SessionData | null => {
+  if (!raw) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  const { token, createdTime } = (value ?? {}) as Partial<SessionData>;
+  return typeof token === 'string' && token && typeof createdTime === 'number'
+    ? { token, createdTime }
+    : null;
+};
+
+/**
  * Middleware operation
  * If we have a session token in localStorage, add it to the GraphQL request as a Session header.
  */
@@ -33,13 +54,11 @@ export const middleware = new ApolloLink((operation, forward) => {
   const cachedWooSession =
     globalThis.window === undefined ? null : localStorage.getItem(WOO_SESSION_KEY);
   
-  const sessionData: SessionData | null = cachedWooSession
-    ? JSON.parse(cachedWooSession)
-    : null;
+  const sessionData = readSession(cachedWooSession);
 
   const headers: Record<string, string> = {};
 
-  if (sessionData?.token && sessionData?.createdTime) {
+  if (sessionData) {
     const { token, createdTime } = sessionData;
 
     // Check if the token is older than 7 days
@@ -68,21 +87,12 @@ export const middleware = new ApolloLink((operation, forward) => {
 });
 
 /**
- * Token from the stored session JSON, or null if none is stored.
- * The middleware has already parsed this string, so it is valid JSON here.
- */
-const getStoredToken = (cachedWooSession: string | null): string | null =>
-  cachedWooSession
-    ? ((JSON.parse(cachedWooSession) as Partial<SessionData>).token ?? null)
-    : null;
-
-/**
  * Afterware operation.
  *
  * This catches the incoming session token and stores it in localStorage, for future GraphQL requests.
  */
 export const afterware = new ApolloLink((operation, forward) =>
-  forward(operation).map((response) => {
+  forward(operation).pipe(map((response) => {
     /**
      * Check for session header and update session in local storage accordingly.
      */
@@ -100,7 +110,7 @@ export const afterware = new ApolloLink((operation, forward) =>
         // Remove session data if session destroyed.
         localStorage.removeItem(WOO_SESSION_KEY);
         // Store the session if it is new or the server issued a different token.
-      } else if (getStoredToken(cachedWooSession) !== session) {
+      } else if (readSession(cachedWooSession)?.token !== session) {
         localStorage.setItem(
           WOO_SESSION_KEY,
           JSON.stringify({ token: session, createdTime: Date.now() }),
@@ -109,24 +119,41 @@ export const afterware = new ApolloLink((operation, forward) =>
     }
 
     return response;
-  }),
+  })),
 );
 
 const isServerSide = globalThis.window === undefined;
+
+/**
+ * WooGraphQL's Cart has no `id`. `keyFields: []` makes it a singleton (`Cart:{}`),
+ * so the cart returned by UPDATE_CART overwrites the cart GET_CART reads, and every
+ * cart view updates without a refetch. `contents` is a plain connection object
+ * without an id; `merge: false` replaces it with the incoming one.
+ */
+export const createCache = () =>
+  new InMemoryCache({
+    typePolicies: {
+      Cart: {
+        keyFields: [],
+        fields: { contents: { merge: false } },
+      },
+    },
+  });
 
 // Apollo GraphQL client.
 const client = new ApolloClient({
   ssrMode: isServerSide,
   link: middleware.concat(
     afterware.concat(
-      createHttpLink({
+      new HttpLink({
         uri: process.env.NEXT_PUBLIC_GRAPHQL_URL,
         fetch,
         credentials: 'include', // Include cookies for authentication
       }),
     ),
   ),
-  cache: new InMemoryCache(),
+  cache: createCache(),
 });
 
 export default client;
+

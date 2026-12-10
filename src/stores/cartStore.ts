@@ -12,6 +12,9 @@ const WOO_SESSION_KEY = 'woo-session:v1';
 interface CartState {
   cart: Cart | null;
   isLoading: boolean;
+  /** True while cart page edits are not yet confirmed by WooCommerce. Not persisted. */
+  isSyncing: boolean;
+  setSyncing: (isSyncing: boolean) => void;
   setCart: (cart: CartState['cart']) => void;
   updateCart: (newCart: NonNullable<CartState['cart']>) => void;
   syncWithWooCommerce: (cart: NonNullable<CartState['cart']>) => void;
@@ -23,6 +26,8 @@ export const useCartStore = create<CartState>()(
     (set) => ({
       cart: null,
       isLoading: false,
+      isSyncing: false,
+      setSyncing: (isSyncing) => set({ isSyncing }),
       setCart: (cart) => set({ cart }),
       updateCart: (newCart) => {
         set({ cart: newCart });

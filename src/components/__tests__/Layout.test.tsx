@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { useApolloClient } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentType, FocusEventHandler } from 'react';
 

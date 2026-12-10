@@ -5,7 +5,6 @@ import { formatPrice, formatUnitPrice } from '@/utils/functions/price';
 
 interface ICartItemProps {
   item: IProductRootObject;
-  disabled: boolean;
   /** Set the line to an exact quantity; 0 removes it. */
   onQuantityChange: (quantity: number) => void;
 }
@@ -16,7 +15,7 @@ const stepperButtonClasses =
 /**
  * A single cart line: thumbnail, name, prices, quantity stepper and remove button.
  */
-const CartItem = ({ item, disabled, onQuantityChange }: ICartItemProps) => {
+const CartItem = ({ item, onQuantityChange }: ICartItemProps) => {
   const { name, image } = item.product.node;
 
   return (
@@ -76,7 +75,7 @@ const CartItem = ({ item, disabled, onQuantityChange }: ICartItemProps) => {
               type="button"
               className={stepperButtonClasses}
               onClick={() => onQuantityChange(item.quantity - 1)}
-              disabled={disabled || item.quantity <= 1}
+              disabled={item.quantity <= 1}
               aria-label={`Reduser antall ${name}`}
             >
               −
@@ -105,7 +104,6 @@ const CartItem = ({ item, disabled, onQuantityChange }: ICartItemProps) => {
               type="button"
               className={stepperButtonClasses}
               onClick={() => onQuantityChange(item.quantity + 1)}
-              disabled={disabled}
               aria-label={`Øk antall ${name}`}
             >
               +
@@ -115,7 +113,6 @@ const CartItem = ({ item, disabled, onQuantityChange }: ICartItemProps) => {
           <button
             type="button"
             onClick={() => onQuantityChange(0)}
-            disabled={disabled}
             className="inline-flex h-10 items-center gap-1.5 rounded-md border border-error px-3 text-sm font-semibold text-error transition-colors hover:bg-error hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             aria-label={`Fjern ${name} fra handlekurven`}
           >

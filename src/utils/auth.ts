@@ -1,11 +1,6 @@
-import { ApolloClient, InMemoryCache } from '@apollo/client';
+import { ApolloClient, InMemoryCache, HttpLink } from '@apollo/client';
+import { CombinedGraphQLErrors, ServerError } from '@apollo/client/errors';
 import { LOGIN_USER } from '@/utils/gql/GQL_MUTATIONS';
-
-type LoginError = {
-  graphQLErrors?: Array<{ message?: string }>;
-  networkError?: unknown;
-  message?: string;
-};
 
 const GRAPHQL_ERROR_MESSAGES: Record<string, string> = {
   invalid_username:
@@ -29,26 +24,22 @@ const GENERIC_LOGIN_ERROR =
 const UNKNOWN_ERROR =
   'En ukjent feil oppstod. Vennligst prøv igjen senere.';
 
+/**
+ * Apollo Client 4 throws the error itself instead of wrapping it in ApolloError:
+ * GraphQL errors arrive as CombinedGraphQLErrors, HTTP failures as ServerError,
+ * and fetch failures (offline, DNS, CORS) as the raw TypeError.
+ */
 function getErrorMessage(error: unknown): string {
-  if (typeof error !== 'object' || error === null) {
-    return UNKNOWN_ERROR;
-  }
-
-  const loginError = error as LoginError;
-
-  // Check for GraphQL errors
-  if (loginError.graphQLErrors && loginError.graphQLErrors.length > 0) {
-    const message = loginError.graphQLErrors[0].message ?? '';
+  if (CombinedGraphQLErrors.is(error)) {
+    const message = error.errors[0]?.message ?? '';
     return GRAPHQL_ERROR_MESSAGES[message] ?? DEFAULT_GRAPHQL_ERROR;
   }
 
-  // Check for network errors
-  if (loginError.networkError) {
+  if (ServerError.is(error) || error instanceof TypeError) {
     return NETWORK_ERROR;
   }
 
-  // Fallback for other errors
-  if (loginError.message) {
+  if (error instanceof Error && error.message) {
     return GENERIC_LOGIN_ERROR;
   }
 
@@ -58,17 +49,21 @@ function getErrorMessage(error: unknown): string {
 export async function login(username: string, password: string) {
   try {
     const client = new ApolloClient({
-      uri: process.env.NEXT_PUBLIC_GRAPHQL_URL,
       cache: new InMemoryCache(),
-      credentials: 'include', // Include cookies in requests
+      link: new HttpLink({
+        uri: process.env.NEXT_PUBLIC_GRAPHQL_URL,
+        credentials: 'include', // Include cookies in requests
+      }),
     });
 
-    const { data } = await client.mutate({
+    const { data } = await client.mutate<{
+      loginWithCookies: { status: string };
+    }>({
       mutation: LOGIN_USER,
       variables: { username, password },
     });
 
-    const loginResult = data.loginWithCookies;
+    const loginResult = data!.loginWithCookies;
 
     if (loginResult.status !== 'SUCCESS') {
       throw new Error(
@@ -94,3 +89,4 @@ export async function logout() {
   }
 }
 */
+

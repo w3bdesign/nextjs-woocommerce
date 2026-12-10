@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useQuery } from '@apollo/client';
+import { useQuery } from '@apollo/client/react';
 
 import { useCartStore } from '@/stores/cartStore';
 import { getFormattedCart } from '@/utils/functions/functions';
