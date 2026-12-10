@@ -94,6 +94,8 @@ export const FETCH_ALL_PRODUCTS_QUERY = gql`
           price
           regularPrice
           salePrice
+          stockStatus
+          stockQuantity
           productCategories {
             nodes {
               name
@@ -106,6 +108,8 @@ export const FETCH_ALL_PRODUCTS_QUERY = gql`
           price
           regularPrice
           salePrice
+          stockStatus
+          stockQuantity
           productCategories {
             nodes {
               name
@@ -183,6 +187,8 @@ export const GET_PRODUCTS_FROM_CATEGORY = gql`
             regularPrice
             onSale
             price
+            stockStatus
+            stockQuantity
             id
           }
           ... on VariableProduct {
@@ -190,6 +196,8 @@ export const GET_PRODUCTS_FROM_CATEGORY = gql`
             regularPrice
             onSale
             price
+            stockStatus
+            stockQuantity
             id
           }
           ... on ExternalProduct {

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 
+import StockLabel from '@/components/Product/StockLabel.component';
 import { filteredVariantPrice } from '@/utils/functions/functions';
 import { formatPrice } from '@/utils/functions/price';
 
@@ -36,6 +37,8 @@ const DisplayProducts = ({ products }: IDisplayProductsProps) => (
             slug,
             image,
             variations,
+            stockStatus,
+            stockQuantity,
           }) => {
             price = formatPrice(price);
             regularPrice = formatPrice(regularPrice);
@@ -96,6 +99,7 @@ const DisplayProducts = ({ products }: IDisplayProductsProps) => (
                     <span className="text-lg text-text">{price}</span>
                   )}
                 </div>
+                <StockLabel stockStatus={stockStatus} stockQuantity={stockQuantity} />
               </div>
             );
           },

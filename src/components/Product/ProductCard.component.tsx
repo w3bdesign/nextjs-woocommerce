@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import StockLabel from '@/components/Product/StockLabel.component';
+import type { IProductStock } from '@/types/product';
 import { formatPrice } from '@/utils/functions/price';
 
-interface ProductCardProps {
+interface ProductCardProps extends IProductStock {
   databaseId: number;
   name: string;
   price: string;
@@ -24,6 +26,8 @@ const ProductCard = ({
   onSale,
   slug,
   image,
+  stockStatus,
+  stockQuantity,
 }: ProductCardProps) => {
   const formattedPrice = formatPrice(price);
   const formattedRegularPrice = formatPrice(regularPrice);
@@ -71,6 +75,7 @@ const ProductCard = ({
           <span className="text-lg text-text">{formattedPrice}</span>
         )}
       </div>
+      <StockLabel stockStatus={stockStatus} stockQuantity={stockQuantity} />
     </div>
   );
 };

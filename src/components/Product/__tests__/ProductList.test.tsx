@@ -57,6 +57,16 @@ describe('ProductList', () => {
     expect(heading()).toHaveTextContent('Herreklær (3)');
   });
 
+  it('passes the stock on to each product card', () => {
+    render(
+      <ProductList
+        products={[product(1, 'Cap', '100', { stockStatus: 'IN_STOCK', stockQuantity: 6 })]}
+        title="Herreklær"
+      />,
+    );
+    expect(screen.getByText('6 på lager')).toBeInTheDocument();
+  });
+
   it('derives filter options from the products', () => {
     renderList();
     expect(screen.getByRole('checkbox', { name: 'Clothing' })).not.toBeChecked();

@@ -35,8 +35,20 @@ export interface AttributeNode {
   value: string;
 }
 
+/** WooCommerce stock status, as sent by WooGraphQL. */
+export type StockStatus = 'IN_STOCK' | 'OUT_OF_STOCK' | 'ON_BACKORDER';
+
+/**
+ * Stock fields on listed products. `stockQuantity` is null when WooCommerce does
+ * not track stock for the product; both are missing for other product types.
+ */
+export interface IProductStock {
+  stockStatus?: StockStatus | null;
+  stockQuantity?: number | null;
+}
+
 /** Product as returned in catalog listings (FETCH_ALL_PRODUCTS_QUERY) */
-export interface Product {
+export interface Product extends IProductStock {
   __typename: string;
   databaseId: number;
   name: string;
@@ -156,7 +168,7 @@ export interface IDisplayVariations {
 }
 
 /** Product shape used in DisplayProducts component */
-export interface IDisplayProduct {
+export interface IDisplayProduct extends IProductStock {
   __typename: string;
   name: string;
   onSale: boolean;

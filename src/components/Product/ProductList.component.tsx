@@ -84,6 +84,8 @@ const ProductList = ({ products, title }: ProductListProps) => {
               onSale={product.onSale}
               slug={product.slug}
               image={product.image}
+              stockStatus={product.stockStatus}
+              stockQuantity={product.stockQuantity}
             />
           ))}
         </div>
