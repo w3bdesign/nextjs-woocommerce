@@ -2,6 +2,7 @@ import { ApolloClient, ApolloLink, Observable, execute, gql } from '@apollo/clie
 import { describe, expect, it } from 'vitest';
 
 import client, { afterware, middleware } from '@/utils/apollo/ApolloClient';
+import { useCartStore } from '@/stores/cartStore';
 
 const SESSION_KEY = 'woo-session:v1';
 const CART_KEY = 'woocommerce-cart:v1';
@@ -52,11 +53,15 @@ describe('Apollo session middleware', () => {
 
   it('drops a session older than 7 days and resets the cart', async () => {
     storeSession('old', 8 * DAY);
+    useCartStore.setState({
+      cart: { products: [], totalProductsCount: 1, totalProductsPrice: 1 },
+    });
     const { sentHeaders } = await run();
 
     expect(sentHeaders).toEqual({});
     expect(localStorage.getItem(SESSION_KEY)).toBeNull();
     expect(localStorage.getItem(CART_KEY)).toBe('{}');
+    expect(useCartStore.getState().cart).toBeNull();
   });
 
   it('ignores stored session data without a token', async () => {
@@ -75,10 +80,25 @@ describe('Apollo session afterware', () => {
     expect(stored.createdTime).toBeTypeOf('number');
   });
 
-  it('keeps the existing session when one is already stored', async () => {
+  it('keeps the existing session when the server returns the same token', async () => {
+    storeSession('existing', DAY);
+    const before = localStorage.getItem(SESSION_KEY);
+    await run({ 'woocommerce-session': 'existing' });
+    expect(localStorage.getItem(SESSION_KEY)).toBe(before);
+  });
+
+  it('replaces the stored session when the server issues a different token', async () => {
     storeSession('existing', DAY);
     await run({ 'woocommerce-session': 'other-token' });
-    expect(JSON.parse(localStorage.getItem(SESSION_KEY) ?? '{}').token).toBe('existing');
+    const stored = JSON.parse(localStorage.getItem(SESSION_KEY) ?? '{}');
+    expect(stored.token).toBe('other-token');
+    expect(Date.now() - stored.createdTime).toBeLessThan(DAY);
+  });
+
+  it('stores the new token after an expired session was dropped', async () => {
+    storeSession('old', 8 * DAY);
+    await run({ 'woocommerce-session': 'fresh' });
+    expect(JSON.parse(localStorage.getItem(SESSION_KEY) ?? '{}').token).toBe('fresh');
   });
 
   it('removes the session when the backend destroys it', async () => {
