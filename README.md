@@ -102,7 +102,7 @@ does not install the WordPress plugin.
 
 ## Features
 
-- Next.js version 16.4.2 with the App Router
+- Next.js version 16.4.6 with the App Router
 - React version 19.3.1 with Server Components
 - TypeScript 7
 - Tests with Playwright (WooCommerce GraphQL is mocked)
@@ -118,13 +118,13 @@ does not install the WordPress plugin.
 - Placeholder for products without images
 - State Management:
   - Zustand for global state management
-  - Apollo Client with GraphQL
+  - Apollo Client 4 with GraphQL
 - React Hook Form
 - Native HTML5 form validation
 - Animations with Motion and Animate.css
 - Loading UI with `loading.tsx`
 - Fully responsive design
-- Category and product listings
+- Category and product listings (categories without products are hidden)
 - Show stock status
 - Pretty URLs with App Router file-based routing
 - Tailwind 3 for styling

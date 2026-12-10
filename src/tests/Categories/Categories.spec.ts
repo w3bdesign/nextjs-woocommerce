@@ -19,19 +19,12 @@ test.describe('Categories Navigation', () => {
     await page.getByRole('link', { name: 'Kategorier' }).click();
     await expect(page).toHaveURL(/\/kategorier$/);
 
+    // Categories without products must not be listed
+    for (const name of [SECONDARY_CATEGORY.name, 'Uncategorized']) {
+      await expect(page.getByRole('link', { name, exact: true })).toHaveCount(0);
+    }
+
     // Click a category and verify navigation
-    await page
-      .getByRole('link', { name: SECONDARY_CATEGORY.name, exact: true })
-      .click();
-    await expect(page).toHaveURL(categoryUrl(SECONDARY_CATEGORY.slug));
-    await expect(
-      page.getByRole('heading', { name: SECONDARY_CATEGORY.name, exact: true }),
-    ).toBeVisible();
-
-    // Go back to categories
-    await page.getByRole('link', { name: 'Kategorier' }).click();
-    await expect(page).toHaveURL(/\/kategorier$/);
-
     await page
       .getByRole('link', { name: TEST_CATEGORY.name, exact: true })
       .click();
