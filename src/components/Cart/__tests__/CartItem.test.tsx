@@ -24,14 +24,11 @@ const makeItem = (
     },
   }) as unknown as IProductRootObject;
 
-const renderItem = (
-  item = makeItem(),
-  { disabled = false }: { disabled?: boolean } = {},
-) => {
+const renderItem = (item = makeItem()) => {
   const onQuantityChange = vi.fn();
   render(
     <ul>
-      <CartItem item={item} disabled={disabled} onQuantityChange={onQuantityChange} />
+      <CartItem item={item} onQuantityChange={onQuantityChange} />
     </ul>,
   );
   return { onQuantityChange, user: userEvent.setup() };
@@ -95,14 +92,14 @@ describe('CartItem', () => {
     expect(onQuantityChange).toHaveBeenCalledWith(0);
   });
 
-  it('disables all controls while the cart is updating', () => {
-    renderItem(makeItem(3), { disabled: true });
+  it('keeps every control usable above quantity 1, so quick clicks are never lost', () => {
+    renderItem(makeItem(3));
     for (const name of [
       `Reduser antall ${NAME}`,
       `Øk antall ${NAME}`,
       `Fjern ${NAME} fra handlekurven`,
     ]) {
-      expect(screen.getByRole('button', { name })).toBeDisabled();
+      expect(screen.getByRole('button', { name })).toBeEnabled();
     }
   });
 });

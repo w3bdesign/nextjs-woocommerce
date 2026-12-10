@@ -12,6 +12,7 @@ import { useCartStore } from '@/stores/cartStore';
 
 // Hooks
 import { useCartQuery } from '@/hooks/useCartQuery';
+import { useHasMounted } from '@/hooks/useHasMounted';
 
 // Types
 import type {
@@ -44,6 +45,8 @@ const AddToCart = ({
 }: ISingleProductProps) => {
   const { isLoading: isCartLoading } = useCartStore();
   const [requestError, setRequestError] = useState<boolean>(false);
+  // The server-rendered button has no click handler yet; a click before hydration would be lost
+  const hasMounted = useHasMounted();
 
   const productQueryInput = {
     clientMutationId: uuidv4(), // Generate a unique id.
@@ -79,7 +82,9 @@ const AddToCart = ({
   return (
     <Button
       handleButtonClick={() => handleAddToCart()}
-      buttonDisabled={addToCartLoading || requestError || isCartLoading}
+      buttonDisabled={
+        !hasMounted || addToCartLoading || requestError || isCartLoading
+      }
       fullWidth={fullWidth}
     >
       {isCartLoading ? 'Loading...' : 'KJØP'}

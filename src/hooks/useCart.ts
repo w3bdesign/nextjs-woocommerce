@@ -1,13 +1,34 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { v4 as uuidv4 } from 'uuid';
 
 import { useCartQuery } from '@/hooks/useCartQuery';
-import { getUpdatedItems } from '@/utils/functions/functions';
+import { useHasMounted } from '@/hooks/useHasMounted';
+import { useCartStore } from '@/stores/cartStore';
 import type { IProductRootObject } from '@/utils/functions/functions';
+import { parsePrice } from '@/utils/functions/price';
 import { UPDATE_CART } from '@/utils/gql/GQL_MUTATIONS';
 
-const noopSubscribe = () => () => {};
+/** Quiet time after the last change before it is sent, so quick clicks become one request. */
+export const UPDATE_DELAY_MS = 400;
+
+/** Quantities the shopper picked that WooCommerce has not confirmed yet, by cart key. */
+type Pending = Record<string, number>;
+
+/**
+ * Show pending quantities right away: removed lines disappear and the line price
+ * is rescaled from the server's unit price. The server's numbers replace these
+ * estimates once it confirms. `toFixed(2)` keeps `parsePrice` from reading
+ * three decimals as a thousands separator.
+ */
+export const applyPending = (items: IProductRootObject[], pending: Pending) =>
+  items.flatMap((item) => {
+    const quantity = pending[item.key];
+    if (quantity === undefined || quantity === item.quantity) return [item];
+    if (quantity === 0) return [];
+    const unitPrice = parsePrice(item.subtotal) / item.quantity;
+    return [{ ...item, quantity, subtotal: (unitPrice * quantity).toFixed(2) }];
+  });
 
 /**
  * Cart data and actions for the cart and checkout pages.
@@ -16,50 +37,112 @@ const noopSubscribe = () => () => {};
  * contents. `isInitialLoad` stays true on the server, during hydration and until the
  * first fetch returns, so the server HTML matches the first client render and an
  * existing cart never flashes as empty.
+ *
+ * Quantity changes show at once. They are sent together after UPDATE_DELAY_MS of
+ * quiet, and at most one request runs at a time. UPDATE_CART returns the cart, which
+ * Apollo writes into the cache (Cart is a cache singleton), so nothing is refetched.
+ * If an update fails, the pending changes are dropped and the cart is refetched.
  */
 export const useCart = () => {
   const { data, loading, refetch } = useCartQuery({ clearEmptyCart: true });
+  const setSyncing = useCartStore((state) => state.setSyncing);
+  const [updateCart, { loading: isUpdating }] = useMutation(UPDATE_CART);
 
-  const hasMounted = useSyncExternalStore(
-    noopSubscribe,
-    () => true,
-    () => false,
-  );
+  const hasMounted = useHasMounted();
 
-  const [updateCart, { loading: isUpdating }] = useMutation(UPDATE_CART, {
-    onCompleted: () => {
-      refetch();
-      // Delayed refetch to ensure WooCommerce backend has settled
-      setTimeout(() => {
-        refetch();
-      }, 2000);
-    },
+  const [pending, setPending] = useState<Pending>({});
+  const [hasError, setHasError] = useState(false);
+
+  // The timer and request callbacks read these, so they always see the latest values.
+  const pendingRef = useRef<Pending>({});
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inFlightRef = useRef(false);
+  const changedSinceSendRef = useRef(false);
+  const actionsRef = useRef({ updateCart, refetch });
+
+  useEffect(() => {
+    actionsRef.current = { updateCart, refetch };
   });
+
+  /** Send all pending quantities; repeat while new changes arrived during the request. */
+  const flush = useCallback(async () => {
+    timerRef.current = null;
+    // A running request sends the newer changes itself when it finishes
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    try {
+      while (Object.keys(pendingRef.current).length) {
+        changedSinceSendRef.current = false;
+        const items = Object.entries(pendingRef.current).map(([key, quantity]) => ({
+          key,
+          quantity,
+        }));
+        await actionsRef.current.updateCart({
+          variables: { input: { clientMutationId: uuidv4(), items } },
+        });
+        if (!changedSinceSendRef.current) {
+          // The cache now holds the server's cart, so the estimates can go
+          pendingRef.current = {};
+          setPending({});
+        } else if (timerRef.current !== null) {
+          // The newest change is still waiting for its own timer
+          break;
+        }
+      }
+    } catch {
+      if (timerRef.current !== null) clearTimeout(timerRef.current);
+      timerRef.current = null;
+      pendingRef.current = {};
+      setPending({});
+      setHasError(true);
+      actionsRef.current.refetch();
+    } finally {
+      inFlightRef.current = false;
+    }
+  }, []);
 
   useEffect(() => {
     refetch();
   }, [refetch]);
 
-  const items: IProductRootObject[] = data?.cart?.contents?.nodes ?? [];
+  const isSyncing = isUpdating || Object.keys(pending).length > 0;
 
-  /** Set a cart line to an exact quantity; 0 removes it. */
+  // Let the checkout form know an update is still on its way
+  useEffect(() => {
+    setSyncing(isSyncing);
+  }, [isSyncing, setSyncing]);
+
+  // Leaving the page: send a change still waiting for its timer instead of losing it
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) {
+        clearTimeout(timerRef.current);
+        void flush();
+      }
+      setSyncing(false);
+    },
+    [flush, setSyncing],
+  );
+
+  const serverItems: IProductRootObject[] = data?.cart?.contents?.nodes ?? [];
+
+  /** Set a cart line to an exact quantity; 0 removes it. Shown at once, sent shortly after. */
   const setQuantity = (cartKey: string, quantity: number) => {
-    if (isUpdating || !items.length || quantity < 0) return;
-    updateCart({
-      variables: {
-        input: {
-          clientMutationId: uuidv4(),
-          items: getUpdatedItems(items, quantity, cartKey),
-        },
-      },
-    });
+    if (!serverItems.length || quantity < 0) return;
+    setHasError(false);
+    pendingRef.current = { ...pendingRef.current, [cartKey]: quantity };
+    setPending(pendingRef.current);
+    changedSinceSendRef.current = true;
+    if (timerRef.current !== null) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(flush, UPDATE_DELAY_MS);
   };
 
   return {
-    items,
+    items: applyPending(serverItems, pending),
     total: data?.cart?.total || '0',
     isInitialLoad: !hasMounted || (loading && !data),
-    isUpdating,
+    isSyncing,
+    hasError,
     setQuantity,
   };
 };

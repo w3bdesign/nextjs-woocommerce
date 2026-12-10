@@ -115,6 +115,16 @@ describe('Billing', () => {
     expect(handleFormSubmit).not.toHaveBeenCalled();
   });
 
+  it('can disable the order button', () => {
+    render(<Billing handleFormSubmit={vi.fn()} isSubmitDisabled />);
+    expect(screen.getByRole('button', { name: 'BESTILL' })).toBeDisabled();
+  });
+
+  it('enables the order button by default', () => {
+    renderBilling();
+    expect(screen.getByRole('button', { name: 'BESTILL' })).toBeEnabled();
+  });
+
   it('clears the error and submits once the field is corrected', async () => {
     const { handleFormSubmit, user } = renderBilling();
 

@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 import { useMutation } from '@apollo/client/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -44,6 +45,20 @@ describe('AddToCart', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('renders disabled on the server, so a click before hydration is never lost', () => {
+    vi.mocked(useCartQuery).mockReturnValue({ refetch: vi.fn() } as never);
+    vi.mocked(useMutation).mockReturnValue([vi.fn(), { loading: false }] as never);
+
+    const html = renderToString(<AddToCart product={product} />);
+
+    expect(html).toMatch(/<button[^>]*disabled/);
+  });
+
+  it('is enabled once the page has hydrated', () => {
+    setup();
+    expect(screen.getByRole('button', { name: 'KJØP' })).toBeEnabled();
   });
 
   it('adds a simple product to the cart', async () => {

@@ -24,7 +24,8 @@ const mockCart = (overrides: Partial<ReturnType<typeof useCart>> = {}) => {
     items: [],
     total: '0',
     isInitialLoad: false,
-    isUpdating: false,
+    isSyncing: false,
+    hasError: false,
     setQuantity: vi.fn(),
     ...overrides,
   };
@@ -95,12 +96,29 @@ describe('CartContents', () => {
     expect(setQuantity).toHaveBeenCalledWith('a', 0);
   });
 
-  it('shows the updating overlay and disables controls while updating', () => {
-    mockCart({ items: [item('a', 'Shirt', 2)], isUpdating: true });
+  it('keeps the cart usable while syncing: no overlay, controls enabled', () => {
+    mockCart({ items: [item('a', 'Shirt', 2)], isSyncing: true });
     render(<CartContents />);
 
-    expect(screen.getByText('Oppdaterer handlekurv…')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Øk antall Shirt' })).toBeDisabled();
+    expect(screen.queryByText('Oppdaterer handlekurv…')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Øk antall Shirt' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Reduser antall Shirt' })).toBeEnabled();
+    expect(screen.getByText('Oppdaterer…')).toBeInTheDocument();
+  });
+
+  it('reports a failed update', () => {
+    mockCart({ items: [item('a', 'Shirt')], hasError: true });
+    render(<CartContents />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Kunne ikke oppdatere handlekurven. Prøv igjen.',
+    );
+  });
+
+  it('shows no error message normally', () => {
+    mockCart({ items: [item('a', 'Shirt')] });
+    render(<CartContents />);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
 
@@ -116,5 +134,20 @@ describe('CartSummary', () => {
     render(<CartSummary total="0" showCheckoutLink={false} />);
     expect(screen.getByText('kr 0,00')).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('dims the total and holds checkout while changes are unconfirmed', () => {
+    render(<CartSummary total="kr300.00" showCheckoutLink isSyncing />);
+
+    expect(screen.getByText('Oppdaterer…')).toBeInTheDocument();
+    expect(screen.getByText('kr 300,00')).toHaveClass('opacity-60');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'GÅ TIL KASSE' })).toBeDisabled();
+  });
+
+  it('shows no updating hint when the cart is confirmed', () => {
+    render(<CartSummary total="kr300.00" showCheckoutLink />);
+    expect(screen.queryByText('Oppdaterer…')).not.toBeInTheDocument();
+    expect(screen.getByText('kr 300,00')).not.toHaveClass('opacity-60');
   });
 });

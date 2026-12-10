@@ -142,4 +142,67 @@ test.describe('Cart flow', () => {
     ).toBeVisible();
     expect(placeholderRequests).toEqual([]);
   });
+
+  test('quantity changes show at once, without an overlay, and are sent as one request', async ({
+    page,
+  }) => {
+    // WooCommerce answers updates after 1.5 s, so anything visible sooner is optimistic
+    const mock = await mockWooGraphql(page, PRODUCT, {
+      initialQuantity: 1,
+      updateDelayMs: 1500,
+    });
+
+    await page.goto('/handlekurv');
+    const quantity = page.getByLabel(`Antall ${PRODUCT.name}`, { exact: true });
+    await expect(quantity).toHaveValue('1');
+    const cartFetches = mock.requests.filter((r) => r === 'GET_CART').length;
+
+    const increase = page.getByRole('button', { name: `Øk antall ${PRODUCT.name}` });
+    await increase.click();
+    await increase.click();
+
+    // Shown well before the backend could have answered, and the page stays usable
+    await expect(quantity).toHaveValue('3', { timeout: 1000 });
+    await expect(page.getByText('Oppdaterer…')).toBeVisible();
+    await expect(page.getByText('Oppdaterer handlekurv…')).toHaveCount(0);
+    await expect(increase).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'GÅ TIL KASSE' })).toBeDisabled();
+
+    // Once confirmed: the server's cart is shown, checkout is open again
+    await expect(page.getByText('Oppdaterer…')).toHaveCount(0, { timeout: 5000 });
+    await expect(quantity).toHaveValue('3');
+    await expect(page.getByRole('button', { name: 'GÅ TIL KASSE' })).toBeEnabled();
+    const cartBadge = page
+      .locator('a[href="/handlekurv"] span span')
+      .filter({ visible: true })
+      .first();
+    await expect(cartBadge).toHaveText('3');
+
+    // Two clicks, one request, and the returned cart made a refetch unnecessary
+    expect(mock.requests.filter((r) => r === 'updateItemQuantities')).toHaveLength(1);
+    expect(mock.requests.filter((r) => r === 'GET_CART')).toHaveLength(cartFetches);
+    expect(mock.quantity).toBe(3);
+  });
+
+  test('removing the last line empties the cart at once', async ({ page }) => {
+    const mock = await mockWooGraphql(page, PRODUCT, {
+      initialQuantity: 1,
+      updateDelayMs: 1500,
+    });
+
+    await page.goto('/handlekurv');
+    await page
+      .getByRole('button', { name: `Fjern ${PRODUCT.name} fra handlekurven` })
+      .click();
+
+    await expect(
+      page.getByRole('heading', { name: 'Ingen produkter i handlekurven' }),
+    ).toBeVisible({ timeout: 1000 });
+    await expect
+      .poll(() => mock.requests.filter((r) => r === 'updateItemQuantities').length, {
+        timeout: 5000,
+      })
+      .toBe(1);
+    expect(mock.quantity).toBe(0);
+  });
 });

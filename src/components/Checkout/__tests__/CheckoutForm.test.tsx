@@ -30,8 +30,12 @@ const FIELDS: Record<string, string> = {
 
 type CheckoutOptions = { onCompleted: () => void; onError: (error: Error) => void };
 
-const setup = ({ cart = CART as typeof CART | null, loading = false } = {}) => {
-  useCartStore.setState({ cart });
+const setup = ({
+  cart = CART as typeof CART | null,
+  loading = false,
+  isSyncing = false,
+} = {}) => {
+  useCartStore.setState({ cart, isSyncing });
   const checkout = vi.fn();
   const refetch = vi.fn();
   vi.mocked(useCartQuery).mockReturnValue({ refetch } as never);
@@ -129,5 +133,21 @@ describe('CheckoutForm', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('En feil har oppstått.');
     expect(screen.getByRole('button', { name: 'BESTILL' })).toBeInTheDocument();
     expect(refetch).toHaveBeenCalledOnce();
+  });
+
+  it('does not order while cart changes are still being saved', async () => {
+    const { checkout } = setup({ isSyncing: true });
+    for (const [label, value] of Object.entries(FIELDS)) {
+      fireEvent.change(screen.getByLabelText(new RegExp(`^${label}`)), {
+        target: { value },
+      });
+    }
+
+    expect(screen.getByRole('button', { name: 'BESTILL' })).toBeDisabled();
+    // Even a submit that gets past the disabled button (e.g. Enter in a field) is ignored
+    fireEvent.submit(screen.getByRole('button', { name: 'BESTILL' }).closest('form')!);
+
+    await act(async () => {});
+    expect(checkout).not.toHaveBeenCalled();
   });
 });

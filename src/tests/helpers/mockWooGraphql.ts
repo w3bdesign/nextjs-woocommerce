@@ -38,6 +38,8 @@ export interface MockOptions {
   initialQuantity?: number;
   /** Delay in ms before cart query responses are returned. Defaults to 0. */
   cartDelayMs?: number;
+  /** Delay in ms before updateItemQuantities responses are returned. Defaults to 0. */
+  updateDelayMs?: number;
 }
 
 const productNode = (p: MockProduct) => ({
@@ -88,7 +90,7 @@ const cartItem = (p: MockProduct, quantity: number) => {
 export const mockWooGraphql = async (
   page: Page,
   product: MockProduct,
-  { initialQuantity = 0, cartDelayMs = 0 }: MockOptions = {},
+  { initialQuantity = 0, cartDelayMs = 0, updateDelayMs = 0 }: MockOptions = {},
 ) => {
   const state = { quantity: initialQuantity, requests: [] as string[] };
 
@@ -126,7 +128,27 @@ export const mockWooGraphql = async (
       return route.fulfill({ status: 204, headers: corsHeaders });
     }
 
-    const { query = '' } = request.postDataJSON() ?? {};
+    const { query = '', variables } = request.postDataJSON() ?? {};
+
+    // Must come before the `cart {` match: UPDATE_CART selects the cart too
+    if (/updateItemQuantities\s*\(/.test(query)) {
+      state.requests.push('updateItemQuantities');
+      const line = (variables?.input?.items ?? []).find(
+        (item: { key: string }) => item.key === `mock-key-${product.databaseId}`,
+      );
+      if (line) state.quantity = line.quantity;
+      if (updateDelayMs) {
+        await new Promise((resolve) => setTimeout(resolve, updateDelayMs));
+      }
+      return json(route, {
+        data: {
+          updateItemQuantities: {
+            __typename: 'UpdateItemQuantitiesPayload',
+            cart: cart(),
+          },
+        },
+      });
+    }
 
     if (/addToCart\s*\(/.test(query)) {
       state.requests.push('addToCart');

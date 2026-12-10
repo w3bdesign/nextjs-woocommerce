@@ -21,7 +21,7 @@ import { createCheckoutData } from '@/utils/functions/functions';
 import type { ICheckoutDataProps } from '@/types/checkout';
 
 const CheckoutForm = () => {
-  const { cart, clearWooCommerceSession } = useCartStore();
+  const { cart, clearWooCommerceSession, isSyncing } = useCartStore();
   const [requestError, setRequestError] = useState<Error | null>(null);
   const [orderCompleted, setorderCompleted] = useState<boolean>(false);
 
@@ -49,6 +49,8 @@ const CheckoutForm = () => {
   }, [refetch]);
 
   const handleFormSubmit = (submitData: ICheckoutDataProps) => {
+    // Never order a cart whose quantity changes WooCommerce has not confirmed yet
+    if (isSyncing) return;
     const checkOutData = createCheckoutData(submitData);
     setRequestError(null);
     checkout({
@@ -69,7 +71,10 @@ const CheckoutForm = () => {
           {/*	Order*/}
           <CartContents />
           {/*Payment Details*/}
-          <Billing handleFormSubmit={handleFormSubmit} />
+          <Billing
+            handleFormSubmit={handleFormSubmit}
+            isSubmitDisabled={isSyncing}
+          />
           {/*Error display*/}
           {requestError && (
             <div className="h-32 text-xl text-center text-error" role="alert">

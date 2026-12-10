@@ -18,9 +18,11 @@ import type { ICheckoutDataProps } from '@/types/checkout';
 
 interface IBillingProps {
   handleFormSubmit: SubmitHandler<ICheckoutDataProps>;
+  /** Disable ordering, e.g. while cart changes are still being saved. */
+  isSubmitDisabled?: boolean;
 }
 
-const OrderButton = () => {
+const OrderButton = ({ disabled }: { disabled: boolean }) => {
   const { register } = useFormContext();
 
   return (
@@ -32,13 +34,15 @@ const OrderButton = () => {
         {...register('paymentMethod')}
       />
       <div className="mt-4 flex justify-center">
-        <Button type="submit">BESTILL</Button>
+        <Button type="submit" buttonDisabled={disabled}>
+          BESTILL
+        </Button>
       </div>
     </div>
   );
 };
 
-const Billing = ({ handleFormSubmit }: IBillingProps) => {
+const Billing = ({ handleFormSubmit, isSubmitDisabled = false }: IBillingProps) => {
   const methods = useForm<ICheckoutDataProps>();
 
   return (
@@ -56,7 +60,7 @@ const Billing = ({ handleFormSubmit }: IBillingProps) => {
                 autoComplete={autoComplete}
               />
             ))}
-            <OrderButton />
+            <OrderButton disabled={isSubmitDisabled} />
           </div>
         </form>
       </FormProvider>
