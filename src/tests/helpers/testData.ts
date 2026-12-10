@@ -19,7 +19,7 @@ export const TEST_CATEGORY = {
   slug: 'tskjorter',
 } as const;
 
-/** Second category, used to check navigation between categories. */
+/** Category without products: hidden from /kategorier, but its own page still exists. */
 export const SECONDARY_CATEGORY = {
   name: 'Clothing',
   slug: 'clothing',

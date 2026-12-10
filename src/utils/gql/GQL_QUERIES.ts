@@ -143,11 +143,11 @@ export const FETCH_ALL_PRODUCTS_QUERY = gql`
 `;
 
 /**
- * Fetch first 20 categories from GraphQL
+ * Fetch first 20 categories from GraphQL, excluding categories without products
  */
 export const FETCH_ALL_CATEGORIES_QUERY = gql`
   query Categories {
-    productCategories(first: 20) {
+    productCategories(first: 20, where: { hideEmpty: true }) {
       nodes {
         id
         name
