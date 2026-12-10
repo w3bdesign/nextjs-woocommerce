@@ -191,6 +191,11 @@ test.describe('Cart flow', () => {
     });
 
     await page.goto('/handlekurv');
+    const cartBadge = page
+      .locator('a[href="/handlekurv"] span span')
+      .filter({ visible: true });
+    await expect(cartBadge.first()).toHaveText('1');
+
     await page
       .getByRole('button', { name: `Fjern ${PRODUCT.name} fra handlekurven` })
       .click();
@@ -198,6 +203,8 @@ test.describe('Cart flow', () => {
     await expect(
       page.getByRole('heading', { name: 'Ingen produkter i handlekurven' }),
     ).toBeVisible({ timeout: 1000 });
+    // The header badge goes at once too, while WooCommerce is still answering
+    await expect(cartBadge).toHaveCount(0, { timeout: 1000 });
     await expect
       .poll(() => mock.requests.filter((r) => r === 'updateItemQuantities').length, {
         timeout: 5000,

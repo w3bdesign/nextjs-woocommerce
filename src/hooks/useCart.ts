@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { v4 as uuidv4 } from 'uuid';
 
-import { useCartQuery } from '@/hooks/useCartQuery';
+import { syncCartStore, useCartQuery } from '@/hooks/useCartQuery';
 import { useHasMounted } from '@/hooks/useHasMounted';
 import { useCartStore } from '@/stores/cartStore';
 import type { IProductRootObject } from '@/utils/functions/functions';
@@ -30,6 +30,10 @@ export const applyPending = (items: IProductRootObject[], pending: Pending) =>
     return [{ ...item, quantity, subtotal: (unitPrice * quantity).toFixed(2) }];
   });
 
+/** Total number of items across cart lines. */
+const countItems = (items: IProductRootObject[]) =>
+  items.reduce((sum, item) => sum + item.quantity, 0);
+
 /**
  * Cart data and actions for the cart and checkout pages.
  *
@@ -38,9 +42,11 @@ export const applyPending = (items: IProductRootObject[], pending: Pending) =>
  * first fetch returns, so the server HTML matches the first client render and an
  * existing cart never flashes as empty.
  *
- * Quantity changes show at once. They are sent together after UPDATE_DELAY_MS of
- * quiet, and at most one request runs at a time. UPDATE_CART returns the cart, which
- * Apollo writes into the cache (Cart is a cache singleton), so nothing is refetched.
+ * Quantity changes show at once, on the page and in the header badge (through the
+ * store's `pendingCount`). They are sent together after UPDATE_DELAY_MS of quiet,
+ * and at most one request runs at a time. UPDATE_CART returns the cart, which
+ * Apollo writes into the cache (Cart is a cache singleton), so nothing is refetched;
+ * it is also written to the store right away, so the badge never shows the old count.
  * If an update fails, the pending changes are dropped and the cart is refetched.
  */
 export const useCart = () => {
@@ -77,11 +83,15 @@ export const useCart = () => {
           key,
           quantity,
         }));
-        await actionsRef.current.updateCart({
+        const result = await actionsRef.current.updateCart({
           variables: { input: { clientMutationId: uuidv4(), items } },
         });
         if (!changedSinceSendRef.current) {
-          // The cache now holds the server's cart, so the estimates can go
+          // The cache now holds the server's cart, so the estimates can go.
+          // Update the store in the same tick, so the badge goes straight to
+          // the server's count. This also works after the page is left.
+          syncCartStore(result?.data?.updateItemQuantities, { clearEmptyCart: true });
+          useCartStore.getState().setPendingCount(null);
           pendingRef.current = {};
           setPending({});
         } else if (timerRef.current !== null) {
@@ -94,6 +104,8 @@ export const useCart = () => {
       timerRef.current = null;
       pendingRef.current = {};
       setPending({});
+      // Back to the last confirmed count until the refetch arrives
+      useCartStore.getState().setPendingCount(null);
       setHasError(true);
       actionsRef.current.refetch();
     } finally {
@@ -132,6 +144,9 @@ export const useCart = () => {
     setHasError(false);
     pendingRef.current = { ...pendingRef.current, [cartKey]: quantity };
     setPending(pendingRef.current);
+    useCartStore
+      .getState()
+      .setPendingCount(countItems(applyPending(serverItems, pendingRef.current)));
     changedSinceSendRef.current = true;
     if (timerRef.current !== null) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(flush, UPDATE_DELAY_MS);

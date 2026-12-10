@@ -11,7 +11,10 @@ import type { IProductRootObject } from '@/utils/functions/functions';
 import { formatPrice } from '@/utils/functions/price';
 import { UPDATE_CART } from '@/utils/gql/GQL_MUTATIONS';
 
-vi.mock('@/hooks/useCartQuery', () => ({ useCartQuery: vi.fn() }));
+vi.mock('@/hooks/useCartQuery', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useCartQuery')>()),
+  useCartQuery: vi.fn(),
+}));
 vi.mock('@apollo/client/react', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@apollo/client/react')>()),
   useMutation: vi.fn(),
@@ -59,7 +62,7 @@ describe('useCart', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.mocked(useMutation).mockReset();
-    useCartStore.setState({ isSyncing: false });
+    useCartStore.setState({ isSyncing: false, pendingCount: null, cart: null });
   });
 
   afterEach(() => {
@@ -234,6 +237,59 @@ describe('useCart', () => {
     act(() => result.current.setQuantity('b', 4));
     unmount();
     expect(useCartStore.getState().isSyncing).toBe(false);
+  });
+
+  it('gives the header the new item count at once, before anything is sent', () => {
+    const { result, updateCart } = setup();
+
+    act(() => result.current.setQuantity('b', 5));
+    expect(useCartStore.getState().pendingCount).toBe(6);
+
+    // Remove every line: the badge should drop to 0 straight away
+    act(() => result.current.setQuantity('a', 0));
+    act(() => result.current.setQuantity('b', 0));
+    expect(useCartStore.getState().pendingCount).toBe(0);
+    expect(updateCart).not.toHaveBeenCalled();
+  });
+
+  it("hands the header the server's cart in place of the estimate once confirmed", async () => {
+    const updateCart = vi.fn().mockResolvedValue({
+      data: { updateItemQuantities: { cart: { contents: { nodes: [] } } } },
+    });
+    useCartStore.setState({
+      cart: { products: [], totalProductsCount: 3, totalProductsPrice: 500 },
+    });
+    const { result } = setup({ updateCart });
+
+    act(() => result.current.setQuantity('a', 0));
+    act(() => result.current.setQuantity('b', 0));
+    await waitForSend();
+
+    expect(useCartStore.getState().pendingCount).toBeNull();
+    expect(useCartStore.getState().cart).toBeNull();
+  });
+
+  it('keeps the estimate while a newer change still waits to be sent', async () => {
+    const request = deferred();
+    const updateCart = vi.fn().mockReturnValueOnce(request.promise).mockResolvedValue({});
+    const { result } = setup({ updateCart });
+
+    act(() => result.current.setQuantity('b', 3));
+    await waitForSend();
+    act(() => result.current.setQuantity('b', 7));
+    await act(async () => request.resolve({}));
+
+    expect(useCartStore.getState().pendingCount).toBe(8);
+  });
+
+  it('drops the estimate when an update fails', async () => {
+    const updateCart = vi.fn().mockRejectedValue(new Error('boom'));
+    const { result } = setup({ updateCart });
+
+    act(() => result.current.setQuantity('b', 5));
+    await waitForSend();
+
+    expect(useCartStore.getState().pendingCount).toBeNull();
   });
 
   it('counts a running request as syncing', () => {
