@@ -180,8 +180,14 @@ test.describe('Cart flow', () => {
     const cartFetches = mock.requests.filter((r) => r === 'GET_CART').length;
 
     const increase = page.getByRole('button', { name: `Øk antall ${PRODUCT.name}` });
-    await increase.click();
-    await increase.click();
+    // Two quick clicks in one browser task. Two separate Playwright clicks can be
+    // more than UPDATE_DELAY_MS apart on a loaded machine (seen: 415 ms in WebKit),
+    // which rightly gives two requests. React re-renders after each click, so the
+    // second one still sees the first.
+    await increase.evaluate((button: HTMLButtonElement) => {
+      button.click();
+      button.click();
+    });
 
     // Shown well before the backend could have answered, and the page stays usable
     const subtotal = page.getByText('Subtotal').locator('xpath=following-sibling::*[1]');
