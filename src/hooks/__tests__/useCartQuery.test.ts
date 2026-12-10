@@ -91,12 +91,14 @@ describe('useCartQuery', () => {
     expect(localStorage.getItem('woo-session:v1')).toBeNull();
   });
 
-  it('keeps the stored cart for an empty result by default', () => {
+  it('clears a stale stored cart but keeps the session for an empty result by default', () => {
     useCartStore.setState({ cart: existingCart });
+    localStorage.setItem('woo-session:v1', '{"token":"abc"}');
     mockQuery({ data: cartData(0) });
 
     renderHook(() => useCartQuery());
 
-    expect(useCartStore.getState().cart).toEqual(existingCart);
+    expect(useCartStore.getState().cart).toBeNull();
+    expect(localStorage.getItem('woo-session:v1')).toBe('{"token":"abc"}');
   });
 });
