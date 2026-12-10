@@ -7,6 +7,7 @@ import { GET_CART } from '@/utils/gql/GQL_QUERIES';
 
 /** Fetch the cart and synchronize successful results with the cart store. */
 export const useCartQuery = ({ clearEmptyCart = false } = {}) => {
+  const setCart = useCartStore((state) => state.setCart);
   const syncWithWooCommerce = useCartStore(
     (state) => state.syncWithWooCommerce,
   );
@@ -24,14 +25,19 @@ export const useCartQuery = ({ clearEmptyCart = false } = {}) => {
     const updatedCart = getFormattedCart(data);
     if (updatedCart) {
       syncWithWooCommerce(updatedCart);
-    } else if (clearEmptyCart && !data.cart.contents?.nodes?.length) {
+    } else if (clearEmptyCart) {
+      // getFormattedCart returns undefined only for an empty cart.
       clearWooCommerceSession();
+    } else {
+      // Drop any stale persisted cart so the header badge matches the server.
+      setCart(null);
     }
   }, [
     data,
     loading,
     error,
     clearEmptyCart,
+    setCart,
     syncWithWooCommerce,
     clearWooCommerceSession,
   ]);
