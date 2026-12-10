@@ -7,6 +7,7 @@ import { GET_CART } from '@/utils/gql/GQL_QUERIES';
 
 /** Fetch the cart and synchronize successful results with the cart store. */
 export const useCartQuery = ({ clearEmptyCart = false } = {}) => {
+  const setCart = useCartStore((state) => state.setCart);
   const syncWithWooCommerce = useCartStore(
     (state) => state.syncWithWooCommerce,
   );
