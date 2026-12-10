@@ -36,13 +36,15 @@ export type IVariationNodes = IVariationDetail;
  * @param {ISingleProductProps} product // Product data
  * @param {number} variationId // Variation ID
  * @param {boolean} fullWidth // Whether the button should be full-width
+ * @param {number} quantity // How many to add, 1 by default
  */
 
 const AddToCart = ({
   product,
   variationId,
   fullWidth = false,
-}: ISingleProductProps) => {
+  quantity = 1,
+}: ISingleProductProps & { quantity?: number }) => {
   const { isLoading: isCartLoading } = useCartStore();
   const [requestError, setRequestError] = useState<boolean>(false);
   // The server-rendered button has no click handler yet; a click before hydration would be lost
@@ -51,6 +53,7 @@ const AddToCart = ({
   const productQueryInput = {
     clientMutationId: uuidv4(), // Generate a unique id.
     productId: product?.databaseId,
+    quantity,
     ...(variationId ? { variationId } : {}),
   };
 

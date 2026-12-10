@@ -76,6 +76,28 @@ test.describe('Cart flow', () => {
     await expect(page.getByRole('button', { name: 'BESTILL' })).toBeVisible();
   });
 
+  test('the chosen quantity is added from the product page', async ({ page }) => {
+    const mock = await mockWooGraphql(page, PRODUCT);
+
+    await page.goto(productPath(PRODUCT.slug));
+
+    const buyButton = page.getByRole('button', { name: 'KJØP' });
+    await expect(buyButton).toBeEnabled();
+    const increase = page.getByRole('button', { name: `Øk antall ${PRODUCT.name}` });
+    await increase.click();
+    await increase.click();
+    await expect(page.getByLabel(`Antall ${PRODUCT.name}`, { exact: true })).toHaveValue('3');
+    await buyButton.click();
+
+    const cartBadge = page
+      .locator('a[href="/handlekurv"] span span')
+      .filter({ visible: true })
+      .first();
+    await expect(cartBadge).toHaveText('3');
+    expect(mock.requests.filter((r) => r === 'addToCart')).toHaveLength(1);
+    expect(mock.quantity).toBe(3);
+  });
+
   test('a filled cart shows a loading skeleton, never the empty message, while it loads', async ({
     page,
   }) => {

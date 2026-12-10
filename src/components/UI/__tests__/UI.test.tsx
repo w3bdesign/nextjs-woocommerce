@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import Button from '@/components/UI/Button.component';
 import Checkbox from '@/components/UI/Checkbox.component';
+import QuantityStepper from '@/components/UI/QuantityStepper.component';
 import RangeSlider from '@/components/UI/RangeSlider.component';
 
 describe('Button', () => {
@@ -119,5 +120,37 @@ describe('RangeSlider', () => {
 
     fireEvent.change(screen.getByRole('slider'), { target: { value: '250' } });
     expect(onChange).toHaveBeenCalledWith(250);
+  });
+});
+
+describe('QuantityStepper', () => {
+  it('steps up and down, never below 1', async () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<QuantityStepper value={2} onChange={onChange} name="Shirt" />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Øk antall Shirt' }));
+    expect(onChange).toHaveBeenLastCalledWith(3);
+    await userEvent.click(screen.getByRole('button', { name: 'Reduser antall Shirt' }));
+    expect(onChange).toHaveBeenLastCalledWith(1);
+
+    rerender(<QuantityStepper value={1} onChange={onChange} name="Shirt" />);
+    expect(screen.getByRole('button', { name: 'Reduser antall Shirt' })).toBeDisabled();
+  });
+
+  it('caps typed values and the + button at max', () => {
+    const onChange = vi.fn();
+    render(<QuantityStepper value={5} onChange={onChange} name="Shirt" max={5} />);
+
+    fireEvent.change(screen.getByLabelText('Antall Shirt'), { target: { value: '12' } });
+    expect(onChange).toHaveBeenLastCalledWith(5);
+    expect(screen.getByRole('button', { name: 'Øk antall Shirt' })).toBeDisabled();
+  });
+
+  it('turns an empty or invalid value into 1', () => {
+    const onChange = vi.fn();
+    render(<QuantityStepper value={3} onChange={onChange} name="Shirt" />);
+
+    fireEvent.change(screen.getByLabelText('Antall Shirt'), { target: { value: '' } });
+    expect(onChange).toHaveBeenLastCalledWith(1);
   });
 });

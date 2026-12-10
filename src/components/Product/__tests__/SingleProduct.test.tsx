@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -111,6 +111,60 @@ describe('SingleProduct', () => {
 
     await userEvent.selectOptions(select, '102');
     expect(lastAddToCartProps()?.variationId).toBe(102);
+  });
+
+  it('lets the customer choose how many to buy, starting at 1', async () => {
+    const user = userEvent.setup();
+    render(<SingleProduct product={makeProduct()} />);
+
+    expect(screen.getByLabelText('Antall Test Simple')).toHaveValue(1);
+    expect(lastAddToCartProps()?.quantity).toBe(1);
+
+    await user.click(screen.getByRole('button', { name: 'Øk antall Test Simple' }));
+    await user.click(screen.getByRole('button', { name: 'Øk antall Test Simple' }));
+    expect(lastAddToCartProps()?.quantity).toBe(3);
+
+    await user.click(screen.getByRole('button', { name: 'Reduser antall Test Simple' }));
+    expect(lastAddToCartProps()?.quantity).toBe(2);
+  });
+
+  it('caps the quantity at the stock of the product', () => {
+    render(<SingleProduct product={makeProduct({ stockQuantity: 5 })} />);
+
+    fireEvent.change(screen.getByLabelText('Antall Test Simple'), { target: { value: '9' } });
+
+    expect(screen.getByLabelText('Antall Test Simple')).toHaveValue(5);
+    expect(lastAddToCartProps()?.quantity).toBe(5);
+    expect(screen.getByRole('button', { name: 'Øk antall Test Simple' })).toBeDisabled();
+  });
+
+  it('caps the quantity at the stock of the selected variation', async () => {
+    render(<SingleProduct product={makeProduct({ variations: VARIATIONS })} />);
+
+    await userEvent.selectOptions(screen.getByLabelText('Varianter'), '102'); // 7 in stock
+    fireEvent.change(screen.getByLabelText('Antall Test Simple'), { target: { value: '6' } });
+    expect(lastAddToCartProps()?.quantity).toBe(6);
+
+    await userEvent.selectOptions(screen.getByLabelText('Varianter'), '101'); // 3 in stock
+    expect(lastAddToCartProps()?.quantity).toBe(3);
+  });
+
+  it('has no upper limit when the stock is not tracked', () => {
+    render(<SingleProduct product={makeProduct({ stockQuantity: null as never })} />);
+
+    fireEvent.change(screen.getByLabelText('Antall Test Simple'), { target: { value: '40' } });
+
+    expect(lastAddToCartProps()?.quantity).toBe(40);
+    expect(screen.getByRole('button', { name: 'Øk antall Test Simple' })).toBeEnabled();
+  });
+
+  it('resets the quantity to 1 when the product changes', () => {
+    const { rerender } = render(<SingleProduct product={makeProduct()} />);
+    fireEvent.change(screen.getByLabelText('Antall Test Simple'), { target: { value: '4' } });
+
+    rerender(<SingleProduct product={makeProduct({ databaseId: 14 })} />);
+
+    expect(lastAddToCartProps()?.quantity).toBe(1);
   });
 
   it('resets the selected variation when the product changes', async () => {
