@@ -12,7 +12,7 @@
   --color-accent: #4A8F8F;
 
   /* Semantic */
-  --color-success: #2D8A5E;
+  --color-success: #257A52; /* ≥ 4.5:1 for small text on surface colours */
   --color-warning: #C4882A;
   --color-error: #B83B2A;
 

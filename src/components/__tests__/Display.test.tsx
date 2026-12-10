@@ -7,6 +7,7 @@ import Categories from '@/components/Category/Categories.component';
 import Cart from '@/components/Header/Cart.component';
 import DisplayProducts from '@/components/Product/DisplayProducts.component';
 import ProductCard from '@/components/Product/ProductCard.component';
+import StockLabel from '@/components/Product/StockLabel.component';
 import { useCartQuery } from '@/hooks/useCartQuery';
 import { useCartStore } from '@/stores/cartStore';
 import type { IDisplayProduct } from '@/types/product';
@@ -128,6 +129,29 @@ describe('ProductCard', () => {
     expect(screen.getByText('kr 499,00')).toHaveClass('text-error');
     expect(screen.getByText('kr 699,00')).toHaveClass('line-through');
   });
+
+  it('shows the stock', () => {
+    render(<ProductCard {...props} stockStatus="IN_STOCK" stockQuantity={4} />);
+    expect(screen.getByText('4 på lager')).toBeInTheDocument();
+  });
+});
+
+describe('StockLabel', () => {
+  it.each([
+    ['a tracked quantity', { stockStatus: 'IN_STOCK', stockQuantity: 4 }, '4 på lager', 'text-success'],
+    ['untracked stock', { stockStatus: 'IN_STOCK', stockQuantity: null }, 'På lager', 'text-success'],
+    ['tracked stock at 0', { stockStatus: 'IN_STOCK', stockQuantity: 0 }, 'På lager', 'text-success'],
+    ['no stock', { stockStatus: 'OUT_OF_STOCK', stockQuantity: 0 }, 'Utsolgt', 'text-error'],
+    ['backorders', { stockStatus: 'ON_BACKORDER', stockQuantity: null }, 'Kan restbestilles', 'text-text-muted'],
+  ] as const)('shows %s', (_case, stock, text, className) => {
+    render(<StockLabel {...stock} />);
+    expect(screen.getByText(text)).toHaveClass(className);
+  });
+
+  it('renders nothing when the stock status is unknown', () => {
+    const { container } = render(<StockLabel />);
+    expect(container).toBeEmptyDOMElement();
+  });
 });
 
 describe('DisplayProducts', () => {
@@ -154,6 +178,19 @@ describe('DisplayProducts', () => {
   it('shows a message when there are no products', () => {
     render(<DisplayProducts products={undefined as unknown as IDisplayProduct[]} />);
     expect(screen.getByText('Ingen produkter funnet')).toBeInTheDocument();
+  });
+
+  it('shows the stock of each product', () => {
+    render(
+      <DisplayProducts
+        products={[
+          product({ slug: 'a', stockStatus: 'IN_STOCK', stockQuantity: 2 }),
+          product({ slug: 'b', stockStatus: 'OUT_OF_STOCK', stockQuantity: 0 }),
+        ]}
+      />,
+    );
+    expect(screen.getByText('2 på lager')).toBeInTheDocument();
+    expect(screen.getByText('Utsolgt')).toBeInTheDocument();
   });
 
   it('renders each product with image, encoded link and price', () => {

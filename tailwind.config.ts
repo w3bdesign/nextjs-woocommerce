@@ -30,7 +30,8 @@ const config = {
           light: '#9C9890',
         },
         overlay: '#2C2C2C',
-        success: '#2D8A5E',
+        // Dark enough for small text: at least 4.5:1 on surface, surface-alt and white
+        success: '#257A52',
         warning: '#C4882A',
         error: '#B83B2A',
       },

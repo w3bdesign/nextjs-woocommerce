@@ -185,7 +185,7 @@ The palette uses a muted slate-blue primary with warm neutral surfaces — chose
 | `text`          | `#2C2C2C` | Primary body text (warm near-black)             |
 | `text-muted`    | `#6B6862` | Secondary text, descriptions                    |
 | `text-light`    | `#9C9890` | Tertiary text, strikethrough prices             |
-| `success`       | `#2D8A5E` | Stock status, success messages                  |
+| `success`       | `#257A52` | Stock status, success messages                  |
 | `warning`       | `#C4882A` | Warning states                                  |
 | `error`         | `#B83B2A` | Sale prices, errors, destructive actions        |
 
