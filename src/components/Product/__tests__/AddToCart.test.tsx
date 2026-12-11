@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { useMutation } from '@apollo/client/react';
@@ -132,6 +132,31 @@ describe('AddToCart', () => {
 
     act(() => vi.advanceTimersByTime(4000));
     expect(screen.queryByText('Lagt til')).not.toBeInTheDocument();
+  });
+
+  it('ignores taps while mobile shows "Lagt til", then accepts them again', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', () => ({ matches: false })); // below md
+    const { addToCart } = setup();
+
+    act(() => lastOptions().onCompleted());
+    fireEvent.click(screen.getByRole('button'));
+    expect(addToCart).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(4000));
+    fireEvent.click(screen.getByRole('button'));
+    expect(addToCart).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
+  });
+
+  it('still adds again right away on desktop', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true })); // md and up
+    const { addToCart } = setup();
+
+    act(() => lastOptions().onCompleted());
+    fireEvent.click(screen.getByRole('button'));
+    expect(addToCart).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
   });
 
   it('reports a failure and re-enables the button on mobile only', () => {
