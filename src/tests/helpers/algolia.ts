@@ -116,8 +116,6 @@ export const mockAlgolia = async (
     });
   };
 
-  for (const host of ALGOLIA_HOSTS) {
-    await page.route(host, handler);
-  }
+  await Promise.all(ALGOLIA_HOSTS.map((host) => page.route(host, handler)));
   return state;
 };
