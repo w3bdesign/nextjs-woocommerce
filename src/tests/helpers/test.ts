@@ -14,6 +14,18 @@ import { mockAlgolia } from '@/tests/helpers/algolia';
  *   or errors; the later mock wins.
  */
 
+/**
+ * Page errors ignored in every test, because they come from the test setup, not the app.
+ *
+ * The WooCommerce backend does not allow CORS from localhost, so browser GraphQL
+ * requests (cart, current user) are blocked in local and CI runs. Chromium and Firefox
+ * only log this to the console; WebKit also reports it as a page error:
+ * "Fetch API cannot load https://…/graphql due to access control checks."
+ */
+const IGNORED_PAGE_ERRORS: RegExp[] = [
+  /\/graphql due to access control checks\.?$/,
+];
+
 interface PageErrorOptions {
   /** Page errors a test expects, e.g. when it simulates a failing service. */
   allowedPageErrors: RegExp[];
@@ -33,12 +45,17 @@ export const test = base.extend<PageErrorOptions>({
 
     const unexpected = pageErrors.filter(
       (error) =>
-        !allowedPageErrors.some((pattern) => pattern.test(error.message)),
+        ![...IGNORED_PAGE_ERRORS, ...allowedPageErrors].some((pattern) =>
+          pattern.test(error.message),
+        ),
     );
     if (unexpected.length) {
       await testInfo.attach('page-errors', {
         body: unexpected
-          .map((error) => error.stack ?? error.message)
+          // WebKit errors can have an empty stack, so the message is always included
+          .map((error) =>
+            [error.message, error.stack].filter(Boolean).join('\n'),
+          )
           .join('\n\n'),
         contentType: 'text/plain',
       });

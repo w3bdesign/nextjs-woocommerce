@@ -29,6 +29,19 @@ test.describe('Sidefeil', () => {
     expect((await pageError).message).toContain('Uhåndtert testavslag');
   });
 
+  test('WebKits CORS-feil mot GraphQL feiler ikke testen', async ({ page }) => {
+    await page.goto('/');
+    const pageError = page.waitForEvent('pageerror');
+    await page.evaluate(() => {
+      setTimeout(() => {
+        throw new Error(
+          'Fetch API cannot load https://example.test/graphql due to access control checks.',
+        );
+      });
+    });
+    expect((await pageError).message).toContain('access control checks');
+  });
+
   test.describe('når feilen er forventet', () => {
     test.use({ allowedPageErrors: [/Forventet testfeil/] });
 
