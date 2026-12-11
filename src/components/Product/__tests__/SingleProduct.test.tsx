@@ -210,6 +210,9 @@ describe('SingleProduct', () => {
     vi.useFakeTimers();
     render(<SingleProduct product={makeProduct()} />);
     const status = screen.getByRole('status');
+    // An <output> live region, announced politely by screen readers
+    expect(status.tagName).toBe('OUTPUT');
+    expect(status).toHaveAttribute('aria-live', 'polite');
     expect(status).toHaveClass('md:hidden');
     expect(status).toBeEmptyDOMElement();
 

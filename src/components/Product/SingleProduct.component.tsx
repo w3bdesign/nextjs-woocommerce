@@ -266,7 +266,8 @@ const ProductDetails = ({
             />
           </div>
         </div>
-        <p role="status" className="md:hidden text-sm">
+        {/* <output> is the result of the shopper's action; aria-live makes every screen reader announce it */}
+        <output aria-live="polite" className="md:hidden block text-sm">
           {cartStatus === 'added' && (
             <span className="mt-2 flex flex-wrap items-baseline gap-x-2 text-text">
               {clampedQuantity} × {product.name} er lagt i handlekurven.
@@ -283,7 +284,7 @@ const ProductDetails = ({
               Kunne ikke legge varen i handlekurven. Prøv igjen om litt.
             </span>
           )}
-        </p>
+        </output>
       </div>
     </div>
   );
