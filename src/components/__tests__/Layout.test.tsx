@@ -74,6 +74,19 @@ describe('Layout', () => {
     expect(screen.getByRole('main')).toHaveTextContent('Innhold');
   });
 
+  it('keeps the page title banner on mobile by default', () => {
+    render(<Layout title="Produkter" />);
+    const banner = screen.getByRole('heading', { level: 1, name: 'Produkter' }).closest('section');
+    expect(banner).not.toHaveClass('max-md:hidden');
+  });
+
+  it('can hide the page title banner on mobile only', () => {
+    render(<Layout title="Test Simple" hideTitleOnMobile />);
+    const banner = screen.getByRole('heading', { level: 1, name: 'Test Simple' }).closest('section');
+    // max-md:hidden only applies below 768px, so desktop keeps the banner
+    expect(banner).toHaveClass('max-md:hidden');
+  });
+
   it('renders the front page without a page title', () => {
     render(
       <Layout title="Hjem">

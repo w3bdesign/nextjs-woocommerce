@@ -26,10 +26,7 @@ type MutationOptions = {
   onError: () => void;
 };
 
-const setup = ({
-  variationId,
-  loading = false,
-}: { variationId?: number; loading?: boolean } = {}) => {
+const setup = ({ variationId, loading = false }: { variationId?: number; loading?: boolean } = {}) => {
   const addToCart = vi.fn();
   const refetch = vi.fn();
   vi.mocked(useCartQuery).mockReturnValue({ refetch } as never);
@@ -52,10 +49,7 @@ describe('AddToCart', () => {
 
   it('renders disabled on the server, so a click before hydration is never lost', () => {
     vi.mocked(useCartQuery).mockReturnValue({ refetch: vi.fn() } as never);
-    vi.mocked(useMutation).mockReturnValue([
-      vi.fn(),
-      { loading: false },
-    ] as never);
+    vi.mocked(useMutation).mockReturnValue([vi.fn(), { loading: false }] as never);
 
     const html = renderToString(<AddToCart product={product} />);
 
@@ -84,24 +78,15 @@ describe('AddToCart', () => {
 
   it('adds the chosen quantity', () => {
     vi.mocked(useCartQuery).mockReturnValue({ refetch: vi.fn() } as never);
-    vi.mocked(useMutation).mockReturnValue([
-      vi.fn(),
-      { loading: false },
-    ] as never);
+    vi.mocked(useMutation).mockReturnValue([vi.fn(), { loading: false }] as never);
     render(<AddToCart product={product} quantity={4} />);
 
-    expect(lastOptions().variables.input).toMatchObject({
-      productId: 13,
-      quantity: 4,
-    });
+    expect(lastOptions().variables.input).toMatchObject({ productId: 13, quantity: 4 });
   });
 
   it('includes the selected variation', () => {
     setup({ variationId: 42 });
-    expect(lastOptions().variables.input).toMatchObject({
-      productId: 13,
-      variationId: 42,
-    });
+    expect(lastOptions().variables.input).toMatchObject({ productId: 13, variationId: 42 });
   });
 
   it('is disabled while the mutation is running', () => {
@@ -112,9 +97,7 @@ describe('AddToCart', () => {
   it('shows a loading label while the cart store is loading', () => {
     useCartStore.setState({ isLoading: true });
     setup();
-    expect(
-      screen.getByRole('button', { name: /Loading\.\.\./ }),
-    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Loading\.\.\./ })).toBeDisabled();
   });
 
   it('disables the button after a failed request', () => {
@@ -140,10 +123,7 @@ describe('AddToCart', () => {
     vi.useFakeTimers();
     const onStatusChange = vi.fn();
     vi.mocked(useCartQuery).mockReturnValue({ refetch: vi.fn() } as never);
-    vi.mocked(useMutation).mockReturnValue([
-      vi.fn(),
-      { loading: false },
-    ] as never);
+    vi.mocked(useMutation).mockReturnValue([vi.fn(), { loading: false }] as never);
     render(<AddToCart product={product} onStatusChange={onStatusChange} />);
 
     act(() => lastOptions().onCompleted());
@@ -159,10 +139,7 @@ describe('AddToCart', () => {
     const onStatusChange = vi.fn();
     vi.stubGlobal('matchMedia', () => ({ matches: false })); // below md
     vi.mocked(useCartQuery).mockReturnValue({ refetch: vi.fn() } as never);
-    vi.mocked(useMutation).mockReturnValue([
-      vi.fn(),
-      { loading: false },
-    ] as never);
+    vi.mocked(useMutation).mockReturnValue([vi.fn(), { loading: false }] as never);
     render(<AddToCart product={product} onStatusChange={onStatusChange} />);
 
     act(() => lastOptions().onError());

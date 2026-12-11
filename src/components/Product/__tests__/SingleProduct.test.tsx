@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -38,6 +38,7 @@ const lastAddToCartProps = () => vi.mocked(AddToCart).mock.lastCall?.[0];
 describe('SingleProduct', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.useRealTimers();
   });
 
   it('shows the name, formatted price, plain-text description and image', () => {
@@ -180,5 +181,70 @@ describe('SingleProduct', () => {
     );
 
     expect(lastAddToCartProps()?.variationId).toBe(201);
+  });
+
+  // --- Mobile-only additions (hidden at md and up through md:hidden) ---
+
+  it('labels the sale and original price for screen readers on mobile', () => {
+    render(
+      <SingleProduct
+        product={makeProduct({ onSale: true, salePrice: 'kr499.00', regularPrice: 'kr699.00' })}
+      />,
+    );
+    expect(screen.getByText('Nå')).toHaveClass('sr-only', 'md:hidden');
+    expect(screen.getByText('Før')).toHaveClass('sr-only', 'md:hidden');
+    // The labels sit before their price, so they are read as "Nå kr 499,00, Før kr 699,00"
+    expect(screen.getByText('Nå').nextElementSibling).toHaveTextContent('kr 499,00');
+    expect(screen.getByText('Før').nextElementSibling).toHaveTextContent('kr 699,00');
+  });
+
+  it('shows an "Om produktet" heading on mobile only when there is a description', () => {
+    const { rerender } = render(<SingleProduct product={makeProduct()} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Om produktet' })).toHaveClass('md:hidden');
+
+    rerender(<SingleProduct product={makeProduct({ databaseId: 14, description: '' })} />);
+    expect(screen.queryByRole('heading', { name: 'Om produktet' })).not.toBeInTheDocument();
+  });
+
+  it('confirms an add with a link to the cart, then clears the message', () => {
+    vi.useFakeTimers();
+    render(<SingleProduct product={makeProduct()} />);
+    const status = screen.getByRole('status');
+    expect(status).toHaveClass('md:hidden');
+    expect(status).toBeEmptyDOMElement();
+
+    act(() => lastAddToCartProps()?.onStatusChange?.('added'));
+    expect(status).toHaveTextContent('1 × Test Simple er lagt i handlekurven.');
+    expect(screen.getByRole('link', { name: 'Gå til handlekurv' })).toHaveAttribute(
+      'href',
+      '/handlekurv',
+    );
+
+    act(() => vi.advanceTimersByTime(6000));
+    expect(status).toBeEmptyDOMElement();
+  });
+
+  it('explains a failed add', () => {
+    render(<SingleProduct product={makeProduct()} />);
+
+    act(() => lastAddToCartProps()?.onStatusChange?.('error'));
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Kunne ikke legge varen i handlekurven. Prøv igjen om litt.',
+    );
+    expect(screen.queryByRole('link', { name: 'Gå til handlekurv' })).not.toBeInTheDocument();
+  });
+
+  it('restarts the 6 second timer when a new status arrives', () => {
+    vi.useFakeTimers();
+    render(<SingleProduct product={makeProduct()} />);
+
+    act(() => lastAddToCartProps()?.onStatusChange?.('error'));
+    act(() => vi.advanceTimersByTime(5000));
+    act(() => lastAddToCartProps()?.onStatusChange?.('added'));
+    act(() => vi.advanceTimersByTime(5000));
+
+    // 10 s after the first status, but only 5 s after the second
+    expect(screen.getByRole('status')).toHaveTextContent('er lagt i handlekurven');
   });
 });
