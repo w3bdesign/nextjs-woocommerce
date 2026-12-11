@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { test, expect } from '@/tests/helpers/test';
 import {
   formatPrice,
   formatUnitPrice,
