@@ -58,13 +58,13 @@ describe('AddToCart', () => {
 
   it('is enabled once the page has hydrated', () => {
     setup();
-    expect(screen.getByRole('button', { name: 'KJØP' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /KJØP/ })).toBeEnabled();
   });
 
   it('adds a simple product to the cart', async () => {
     const { addToCart } = setup();
 
-    await userEvent.click(screen.getByRole('button', { name: 'KJØP' }));
+    await userEvent.click(screen.getByRole('button', { name: /KJØP/ }));
 
     expect(addToCart).toHaveBeenCalledOnce();
     expect(useMutation).toHaveBeenCalledWith(ADD_TO_CART, expect.any(Object));
@@ -91,19 +91,75 @@ describe('AddToCart', () => {
 
   it('is disabled while the mutation is running', () => {
     setup({ loading: true });
-    expect(screen.getByRole('button', { name: 'KJØP' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /KJØP/ })).toBeDisabled();
   });
 
   it('shows a loading label while the cart store is loading', () => {
     useCartStore.setState({ isLoading: true });
     setup();
-    expect(screen.getByRole('button', { name: 'Loading...' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Loading\.\.\./ })).toBeDisabled();
   });
 
   it('disables the button after a failed request', () => {
     setup();
     act(() => lastOptions().onError());
-    expect(screen.getByRole('button', { name: 'KJØP' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /KJØP/ })).toBeDisabled();
+  });
+
+  // Below md the button shows Norwegian labels; jsdom renders both label sets
+  it('has mobile labels next to the desktop ones', () => {
+    setup();
+    expect(screen.getByText('KJØP')).toHaveClass('max-md:hidden');
+    expect(screen.getByText('Legg i handlekurv')).toHaveClass('md:hidden');
+  });
+
+  it('shows a Norwegian loading label on mobile', () => {
+    useCartStore.setState({ isLoading: true });
+    setup();
+    expect(screen.getByText('Laster …')).toHaveClass('md:hidden');
+  });
+
+  it('reports a successful add and briefly shows "Lagt til" on mobile', () => {
+    vi.useFakeTimers();
+    const onStatusChange = vi.fn();
+    vi.mocked(useCartQuery).mockReturnValue({ refetch: vi.fn() } as never);
+    vi.mocked(useMutation).mockReturnValue([vi.fn(), { loading: false }] as never);
+    render(<AddToCart product={product} onStatusChange={onStatusChange} />);
+
+    act(() => lastOptions().onCompleted());
+    expect(onStatusChange).toHaveBeenCalledWith('added');
+    expect(screen.getByText('Lagt til')).toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(4000));
+    expect(screen.queryByText('Lagt til')).not.toBeInTheDocument();
+  });
+
+  it('reports a failure and re-enables the button on mobile only', () => {
+    vi.useFakeTimers();
+    const onStatusChange = vi.fn();
+    vi.stubGlobal('matchMedia', () => ({ matches: false })); // below md
+    vi.mocked(useCartQuery).mockReturnValue({ refetch: vi.fn() } as never);
+    vi.mocked(useMutation).mockReturnValue([vi.fn(), { loading: false }] as never);
+    render(<AddToCart product={product} onStatusChange={onStatusChange} />);
+
+    act(() => lastOptions().onError());
+    expect(onStatusChange).toHaveBeenCalledWith('error');
+    expect(screen.getByRole('button')).toBeDisabled();
+
+    act(() => vi.advanceTimersByTime(4000));
+    expect(screen.getByRole('button')).toBeEnabled();
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps the button disabled after a failure on desktop', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', () => ({ matches: true })); // md and up
+    setup();
+
+    act(() => lastOptions().onError());
+    act(() => vi.advanceTimersByTime(10000));
+    expect(screen.getByRole('button')).toBeDisabled();
+    vi.unstubAllGlobals();
   });
 
   it('refetches the cart once the backend has settled', () => {
