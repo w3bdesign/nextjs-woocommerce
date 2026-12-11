@@ -106,6 +106,8 @@ const AddToCart = ({
   });
 
   const handleAddToCart = () => {
+    // While mobile shows "Lagt til", a tap would silently add the product again
+    if (justAdded && isMobileViewport()) return;
     addToCart();
   };
 
