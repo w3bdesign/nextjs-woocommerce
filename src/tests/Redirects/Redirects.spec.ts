@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '@/tests/helpers/test';
 import { categoryPath, productPath } from '@/tests/helpers/testData';
 
 /**

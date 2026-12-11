@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '@/tests/helpers/test';
 import { mockWooGraphql, MOCK_SESSION_TOKEN } from '@/tests/helpers/mockWooGraphql';
 import { TEST_PRODUCT, productPath } from '@/tests/helpers/testData';
 
