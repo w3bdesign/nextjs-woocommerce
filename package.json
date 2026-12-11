@@ -64,7 +64,7 @@
     "autoprefixer": "10.6.2",
     "eslint": "^10.14.0",
     "eslint-config-next": "16.4.6",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.2.0",
     "jsdom": "^31.0.0",
     "pa11y": "^10.0.0",
     "postcss": "~8.5.32",
