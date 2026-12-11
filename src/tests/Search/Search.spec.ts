@@ -31,8 +31,8 @@ const hitFor = (page: Page, name: string) =>
     .filter({ hasText: name })
     .filter({ visible: true });
 
-test.describe('Søk', () => {
-  test('finner et produkt og åpner produktsiden', async ({ page }) => {
+test.describe('Search', () => {
+  test('finds a product and opens its product page', async ({ page }) => {
     const algolia = await mockAlgolia(page, { hits: [HIT] });
     await page.goto('/');
 
@@ -52,7 +52,7 @@ test.describe('Søk', () => {
     await expect(page.getByRole('button', { name: 'KJØP' })).toBeVisible();
   });
 
-  test('viser ingen treff for et søk uten resultater', async ({ page }) => {
+  test('shows no hits for a search without results', async ({ page }) => {
     const algolia = await mockAlgolia(page, { hits: [HIT] });
     await page.goto('/');
 
@@ -64,7 +64,7 @@ test.describe('Søk', () => {
     ).toHaveCount(0);
   });
 
-  test('skjuler treffene når søketeksten slettes', async ({ page }) => {
+  test('hides the hits when the search text is cleared', async ({ page }) => {
     await mockAlgolia(page, { hits: [HIT] });
     await page.goto('/');
 
@@ -77,10 +77,10 @@ test.describe('Søk', () => {
     ).toHaveCount(0);
   });
 
-  test.describe('på mobil', () => {
+  test.describe('on mobile', () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    test('finner et produkt i mobilsøket', async ({ page }) => {
+    test('finds a product in the mobile search', async ({ page }) => {
       await mockAlgolia(page, { hits: [HIT] });
       await page.goto('/');
 
@@ -92,12 +92,12 @@ test.describe('Søk', () => {
     });
   });
 
-  test.describe('når Algolia avviser nøkkelen', () => {
+  test.describe('when Algolia rejects the API key', () => {
     // A wrong API key makes Algolia answer 403. The page does not handle it, so it
     // surfaces as an unhandled rejection, which the shared fixture fails every other test on.
     test.use({ allowedPageErrors: [/Invalid Application-ID or API key/] });
 
-    test('blir oppdaget som en sidefeil', async ({ page }) => {
+    test('is detected as a page error', async ({ page }) => {
       await mockAlgolia(page, {
         error: { status: 403, message: 'Invalid Application-ID or API key' },
       });

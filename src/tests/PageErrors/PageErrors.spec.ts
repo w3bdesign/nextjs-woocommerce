@@ -6,30 +6,32 @@ import { test, expect } from '@/tests/helpers/test';
  * result, so it passes only when the fixture also fails the test because of that error.
  */
 
-test.describe('Sidefeil', () => {
-  test('et ufanget unntak feiler testen', async ({ page }) => {
+test.describe('Page errors', () => {
+  test('an uncaught exception fails the test', async ({ page }) => {
     test.fail();
     await page.goto('/');
     const pageError = page.waitForEvent('pageerror');
     await page.evaluate(() => {
       setTimeout(() => {
-        throw new Error('Ufanget testfeil');
+        throw new Error('Uncaught test error');
       });
     });
-    expect((await pageError).message).toContain('Ufanget testfeil');
+    expect((await pageError).message).toContain('Uncaught test error');
   });
 
-  test('et uhåndtert promise-avslag feiler testen', async ({ page }) => {
+  test('an unhandled promise rejection fails the test', async ({ page }) => {
     test.fail();
     await page.goto('/');
     const pageError = page.waitForEvent('pageerror');
     await page.evaluate(() => {
-      void Promise.reject(new Error('Uhåndtert testavslag'));
+      void Promise.reject(new Error('Unhandled test rejection'));
     });
-    expect((await pageError).message).toContain('Uhåndtert testavslag');
+    expect((await pageError).message).toContain('Unhandled test rejection');
   });
 
-  test('WebKits CORS-feil mot GraphQL feiler ikke testen', async ({ page }) => {
+  test("WebKit's CORS error for GraphQL does not fail the test", async ({
+    page,
+  }) => {
     await page.goto('/');
     const pageError = page.waitForEvent('pageerror');
     await page.evaluate(() => {
@@ -42,18 +44,18 @@ test.describe('Sidefeil', () => {
     expect((await pageError).message).toContain('access control checks');
   });
 
-  test.describe('når feilen er forventet', () => {
-    test.use({ allowedPageErrors: [/Forventet testfeil/] });
+  test.describe('when the error is expected', () => {
+    test.use({ allowedPageErrors: [/Expected test error/] });
 
-    test('feiler ikke testen', async ({ page }) => {
+    test('does not fail the test', async ({ page }) => {
       await page.goto('/');
       const pageError = page.waitForEvent('pageerror');
       await page.evaluate(() => {
         setTimeout(() => {
-          throw new Error('Forventet testfeil');
+          throw new Error('Expected test error');
         });
       });
-      expect((await pageError).message).toBe('Forventet testfeil');
+      expect((await pageError).message).toBe('Expected test error');
     });
   });
 });
