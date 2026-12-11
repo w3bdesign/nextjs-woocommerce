@@ -72,7 +72,7 @@ export default async function ProductPage({
   if (!product) notFound();
 
   return (
-    <Layout title={product.name}>
+    <Layout title={product.name} hideTitleOnMobile>
       <SingleProduct product={product} />
     </Layout>
   );
