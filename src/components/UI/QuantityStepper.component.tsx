@@ -54,7 +54,7 @@ const QuantityStepper = ({
           const quantity = Number.parseInt(rawValue, 10);
           onChange(clamp(Number.isSafeInteger(quantity) && quantity >= 1 ? quantity : 1));
         }}
-        className="h-full w-12 border-x border-border bg-transparent text-center text-sm text-text focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="h-full w-12 border-x border-border bg-transparent text-center text-sm text-text focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-primary [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         aria-label={`Antall ${name}`}
       />
       <button
