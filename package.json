@@ -68,7 +68,7 @@
     "jsdom": "^31.2.0",
     "pa11y": "^10.0.0",
     "postcss": "~8.5.35",
-    "postcss-preset-env": "^11.6.1",
+    "postcss-preset-env": "^11.6.3",
     "prettier": "^3.9.10",
     "react-doctor": "^0.9.23",
     "tailwindcss": "^4.3.5",
