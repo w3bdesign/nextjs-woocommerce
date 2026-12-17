@@ -18,7 +18,7 @@ const CartItem = ({ item, onQuantityChange }: ICartItemProps) => {
 
   return (
     <li className="flex gap-4 py-5">
-      <div className="relative size-20 flex-shrink-0 overflow-hidden rounded-md bg-surface-alt sm:size-24">
+      <div className="relative size-20 shrink-0 overflow-hidden rounded-md bg-surface-alt sm:size-24">
         {image?.sourceUrl ? (
           <Image
             src={image.sourceUrl}
@@ -55,7 +55,7 @@ const CartItem = ({ item, onQuantityChange }: ICartItemProps) => {
             side by side (total on the right) from the sm breakpoint */}
         <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
           <div className="min-w-0">
-            <h2 className="break-words text-base font-semibold leading-snug text-text sm:text-lg">
+            <h2 className="wrap-break-word text-base font-semibold leading-snug text-text sm:text-lg">
               {name}
             </h2>
             <p className="mt-1 whitespace-nowrap text-sm text-text-muted">
@@ -78,7 +78,7 @@ const CartItem = ({ item, onQuantityChange }: ICartItemProps) => {
           <button
             type="button"
             onClick={() => onQuantityChange(0)}
-            className="inline-flex h-10 items-center gap-1.5 rounded-md border border-error px-3 text-sm font-semibold text-error transition-colors hover:bg-error hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-1.5 rounded-md border border-error px-3 text-sm font-semibold text-error transition-colors hover:bg-error hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             aria-label={`Fjern ${name} fra handlekurven`}
           >
             <svg

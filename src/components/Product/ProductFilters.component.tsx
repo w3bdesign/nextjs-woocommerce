@@ -80,7 +80,7 @@ const ProductFilters = ({
   };
 
   return (
-    <div className="w-full md:w-64 flex-shrink-0">
+    <div className="w-full md:w-64 shrink-0">
       <div className="bg-surface px-8 pb-8 sm:px-6 sm:pb-6 rounded-lg shadow-sm">
         <div className="mb-8">
           <h3 className="font-semibold mb-4 text-text">PRODUKT TYPE</h3>

@@ -75,7 +75,7 @@ const ProductImage = ({
   alt: string;
 }) => (
   <div className="mb-6 md:mb-0 group max-md:-mx-6 max-md:mb-5">
-    <div className="max-w-xl mx-auto aspect-[3/4] relative overflow-hidden bg-surface-alt max-md:max-w-none max-md:aspect-[4/3]">
+    <div className="max-w-xl mx-auto aspect-3/4 relative overflow-hidden bg-surface-alt max-md:max-w-none max-md:aspect-4/3">
       <Image
         id="product-image"
         src={getImageSrc(image)}
@@ -148,7 +148,7 @@ const VariationSelector = ({
     <select
       id="variant"
       name="variant"
-      className="w-full px-4 py-2 bg-surface border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary max-md:h-12 max-md:text-base"
+      className="w-full px-4 py-2 bg-surface border border-border rounded-lg focus:outline-hidden focus:ring-2 focus:ring-primary max-md:h-12 max-md:text-base"
       onChange={(e) => onSelect(Number(e.target.value))}
     >
       {variations.nodes.map(({ id, name, databaseId, stockQuantity }) => (
@@ -231,7 +231,7 @@ const ProductDetails = ({
       )}
 
       <p
-        className={`text-lg mb-6 text-center md:text-left text-text-muted max-md:order-last max-md:w-full max-md:text-base max-md:leading-relaxed max-md:mt-2 max-md:mb-0 ${hasDescription ? 'max-md:empty:min-h-[1lh]' : 'max-md:empty:hidden'}`}
+        className={`text-lg mb-6 text-center md:text-left text-text-muted max-md:order-last max-md:w-full max-md:text-base max-md:leading-relaxed max-md:mt-2 max-md:mb-0 ${hasDescription ? 'max-md:empty:min-h-lh' : 'max-md:empty:hidden'}`}
       >
         {descriptionText}
       </p>
@@ -249,7 +249,7 @@ const ProductDetails = ({
 
       {/* Mobile: pinned just above the fixed Stickynav (94px) when it would otherwise start under it */}
       <div className="max-md:sticky max-md:bottom-[94px] max-md:z-40 max-md:-mx-6 max-md:px-6 max-md:py-3 max-md:bg-surface">
-        <div className="w-full mx-auto md:mx-0 max-w-56 flex items-center gap-3 max-md:mx-0 max-md:max-w-none max-md:[&>div:first-child]:h-12 max-md:[&>div:first-child_button]:w-11 max-md:[&>div:first-child_input]:w-11 max-md:[&>div:first-child_input]:text-base max-md:[&>div:first-child_button:focus-visible]:outline-none max-md:[&>div:first-child_button:focus-visible]:ring-2 max-md:[&>div:first-child_button:focus-visible]:ring-inset max-md:[&>div:first-child_button:focus-visible]:ring-primary">
+        <div className="w-full mx-auto md:mx-0 max-w-56 flex items-center gap-3 max-md:mx-0 max-md:max-w-none max-md:[&>div:first-child]:h-12 max-md:[&>div:first-child_button]:w-11 max-md:[&>div:first-child_input]:w-11 max-md:[&>div:first-child_input]:text-base max-md:[&>div:first-child_button:focus-visible]:outline-hidden max-md:[&>div:first-child_button:focus-visible]:ring-2 max-md:[&>div:first-child_button:focus-visible]:ring-inset max-md:[&>div:first-child_button:focus-visible]:ring-primary">
           <QuantityStepper
             value={clampedQuantity}
             onChange={onQuantityChange}

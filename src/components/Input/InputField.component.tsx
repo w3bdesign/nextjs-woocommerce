@@ -71,7 +71,7 @@ export const InputField = ({
           hasError
             ? 'border-error focus:ring-error focus:border-error'
             : 'border-border focus:ring-primary focus:border-primary'
-        } focus:ring-2 focus:outline-none`}
+        } focus:ring-2 focus:outline-hidden`}
         id={inputName}
         placeholder={inputLabel}
         type={type ?? 'text'}

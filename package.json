@@ -51,6 +51,7 @@
   "devDependencies": {
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.2",
+    "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -61,7 +62,6 @@
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "autoprefixer": "10.6.2",
     "eslint": "^10.14.0",
     "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "^10.2.0",
@@ -71,7 +71,7 @@
     "postcss-preset-env": "^11.6.1",
     "prettier": "^3.9.10",
     "react-doctor": "^0.9.23",
-    "tailwindcss": "^3.4.19",
+    "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2"
   }

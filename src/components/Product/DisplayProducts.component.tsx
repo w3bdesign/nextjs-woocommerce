@@ -47,7 +47,7 @@ const DisplayProducts = ({ products }: IDisplayProductsProps) => (
             return (
               <div key={slug} className="group">
                 <Link href={`/produkt/${encodeURIComponent(slug)}`}>
-                  <div className="aspect-[3/4] relative overflow-hidden bg-surface-alt">
+                  <div className="aspect-3/4 relative overflow-hidden bg-surface-alt">
                     {image ? (
                       <Image
                         className="object-cover object-center transition duration-300 group-hover:scale-105"

@@ -91,7 +91,7 @@ const Hamburger = () => {
   return (
     <div className="z-50 md:hidden lg:hidden xl:hidden bg-primary-dark">
       <button
-        className={`flex flex-col w-16 rounded justify-center items-center group ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+        className={`flex flex-col w-16 rounded-sm justify-center items-center group ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
         data-cy="hamburger"
         data-testid="hamburger"
         onClick={handleMobileMenuClick}

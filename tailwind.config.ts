@@ -1,12 +1,5 @@
 const config = {
   content: ['./src/app/**/*.tsx', './src/components/**/*.tsx'],
-  safelist: [
-    // Dynamic color classes used in ProductFilters for color swatches
-    {
-      pattern:
-        /bg-(red|blue|green|yellow|pink|purple|orange|teal|cyan|gray)-500/,
-    },
-  ],
   theme: {
     extend: {
       backgroundImage: {
