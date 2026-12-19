@@ -42,7 +42,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "^7.93.0",
-    "react-instantsearch": "^7.52.0",
+    "react-instantsearch": "^7.57.0",
     "rxjs": "^7.8.2",
     "sharp": "^0.35.6",
     "uuid": "^14.0.3",
