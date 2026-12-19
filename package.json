@@ -35,7 +35,7 @@
   "license": "AGPL-3.0",
   "dependencies": {
     "@apollo/client": "^4.3.11",
-    "algoliasearch": "^5.67.0",
+    "algoliasearch": "^5.68.0",
     "graphql": "^17.1.0",
     "motion": "^15.0.3",
     "next": "16.5.1",
