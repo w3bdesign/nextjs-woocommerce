@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     useTypeScriptCli: true,
   },
   images: {
+    qualities: [75, 90],
     remotePatterns: [
       {
         protocol: 'https',
