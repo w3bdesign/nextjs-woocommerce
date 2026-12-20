@@ -38,7 +38,7 @@
     "algoliasearch": "^5.68.0",
     "graphql": "^17.1.0",
     "motion": "^15.0.3",
-    "next": "16.5.1",
+    "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "^7.93.0",
