@@ -34,7 +34,7 @@
   "author": "w3bdesign",
   "license": "AGPL-3.0",
   "dependencies": {
-    "@apollo/client": "^4.3.11",
+    "@apollo/client": "^4.3.12",
     "algoliasearch": "^5.68.0",
     "graphql": "^17.1.0",
     "motion": "^15.0.3",
