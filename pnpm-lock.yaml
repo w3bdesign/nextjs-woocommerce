@@ -291,7 +291,7 @@ importers:
         specifier: ^11.6.3
         version: 11.6.3(postcss@8.5.26)
       prettier:
-        specifier: ^3.10.2
+        specifier: ^3.10.3
         version: 3.10.3
       react-doctor:
         specifier: ^0.9.23
