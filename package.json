@@ -41,7 +41,7 @@
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-hook-form": "^7.93.0",
+    "react-hook-form": "^7.94.0",
     "react-instantsearch": "^8.0.0",
     "rxjs": "^7.8.2",
     "sharp": "^0.35.6",
