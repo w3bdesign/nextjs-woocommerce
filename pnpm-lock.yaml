@@ -215,8 +215,8 @@ importers:
         specifier: ^7.94.0
         version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-instantsearch:
-        specifier: ^8.0.0
-        version: 8.0.0(algoliasearch@5.68.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^8.0.1
+        version: 8.0.1(algoliasearch@5.68.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
@@ -2479,8 +2479,8 @@ packages:
   ajv@8.20.0:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
 
-  algoliasearch-helper@4.0.0:
-    resolution: {integrity: sha512-sIAcX+wMZCB5tUwi/nNOIxlj8juqOqAzxcUagTvg8yKCdUVMVVqSZBkuXZAb9UPNQ4YsFXtIuNANlQ/QgJVvsA==}
+  algoliasearch-helper@4.0.1:
+    resolution: {integrity: sha512-MsXkBx94ov1Opp+Nu7P/TKkiAPSE5rWZUoM5Erfkk3gvz7LMVvY80WrdTLYfkcQhpYb01k15kHn27tzpvfEK1A==}
     peerDependencies:
       algoliasearch: '>= 4 < 6'
 
@@ -3514,11 +3514,11 @@ packages:
     resolution: {integrity: sha512-UjOaSel/iddGZJ5xP/Eixh6dY1XghiBw4XK13rCCIJcJfyhhoul/7KhLLUGtebEj6GDYM6Vnx/mVsjx2L/mFIA==}
     engines: {node: '>=12.0.0'}
 
-  instantsearch-core@1.0.0:
-    resolution: {integrity: sha512-u8jJK/N4pJbkbhRzExhf+d10p3jeOTyVSV+AR8doRAkQPOlLJceTe1hCfJlueCa/QzXCcDTCihcpck2g4R7mng==}
+  instantsearch-core@1.0.1:
+    resolution: {integrity: sha512-PO8sPxsnOwf8mVYJfBGq62hllvCJ/QuMN6k83dXzxZm2k8LHRzBmH6FBthlKqqgtIEoK9m3ekifzZrJ//Iugrw==}
 
-  instantsearch-ui-components@1.0.0:
-    resolution: {integrity: sha512-qiJjop35eNf6nhRbu1ZSd3yhKaSJrpq+nHW1g8CugmJhrpX+s1wRLadNVzgg09J+qOgU12HOz83cKUzf0OGnmQ==}
+  instantsearch-ui-components@1.0.1:
+    resolution: {integrity: sha512-53k6e/7mN8daIFuG1vuvDyTmvTnJOcbJoh19npRepdznuGH5zd0qYYvJGl/eaL/L6MqM3xearQn238Fc9yB7Ug==}
 
   internal-slot@1.1.0:
     resolution: {integrity: sha512-4gd7VpWNQNB4UKKCFFVcp1AVv+FMOgs9NKzjHKusc8jTMhd5eL1NqQqOpE0KzMds804/yHlglp3uxgluOqAPLw==}
@@ -4548,14 +4548,14 @@ packages:
       '@types/react':
         optional: true
 
-  react-instantsearch-core@8.0.0:
-    resolution: {integrity: sha512-HE6jAzXqDtoBCE9l/ibiA3GWYPae2Rb2JAeEOuBvzx7ts6tZL9k7UQhjyq/p5N/hRFSy6YWQTGPxU0bY1CMg6g==}
+  react-instantsearch-core@8.0.1:
+    resolution: {integrity: sha512-u0l331QUjZ4Bi+ERxkyNoP+UfsswI/CP/xRUJhMLWBcWZXBG30Xi75lVdHXY4mhivCcRXCyBS1jIsNgw3BAl9A==}
     peerDependencies:
       algoliasearch: '>= 4 < 6'
       react: '>= 16.8.0 < 20'
 
-  react-instantsearch@8.0.0:
-    resolution: {integrity: sha512-OQ5jEUcEZKf5wnPiyFc1Ng09wahRLpbTHYuHNTjbEko+nSp8iVDblmE2dTxjOH4JdICxVKv5SdY2viqaeSECjg==}
+  react-instantsearch@8.0.1:
+    resolution: {integrity: sha512-GPVq/zfRB3teAmq00m9HWZuQUBPHVPGzQg/mq0mEzSNgBT6n3rZc8h4vAHoK7EfO3BHEyZIsqwaM+0vqdqrmUg==}
     peerDependencies:
       algoliasearch: '>= 4 < 6'
       react: '>= 16.8.0 < 20'
@@ -7144,7 +7144,7 @@ snapshots:
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
 
-  algoliasearch-helper@4.0.0(algoliasearch@5.68.0):
+  algoliasearch-helper@4.0.1(algoliasearch@5.68.0):
     dependencies:
       algoliasearch: 5.68.0
 
@@ -8401,19 +8401,19 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  instantsearch-core@1.0.0(algoliasearch@5.68.0):
+  instantsearch-core@1.0.1(algoliasearch@5.68.0):
     dependencies:
       '@swc/helpers': 0.5.18
       '@types/dom-speech-recognition': 0.0.1
-      algoliasearch-helper: 4.0.0(algoliasearch@5.68.0)
+      algoliasearch-helper: 4.0.1(algoliasearch@5.68.0)
       search-insights: 2.17.3
     transitivePeerDependencies:
       - algoliasearch
 
-  instantsearch-ui-components@1.0.0(algoliasearch@5.68.0):
+  instantsearch-ui-components@1.0.1(algoliasearch@5.68.0):
     dependencies:
       '@swc/helpers': 0.5.18
-      instantsearch-core: 1.0.0(algoliasearch@5.68.0)
+      instantsearch-core: 1.0.1(algoliasearch@5.68.0)
     transitivePeerDependencies:
       - algoliasearch
 
@@ -9600,24 +9600,24 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  react-instantsearch-core@8.0.0(algoliasearch@5.68.0)(react@19.3.1):
+  react-instantsearch-core@8.0.1(algoliasearch@5.68.0)(react@19.3.1):
     dependencies:
       '@swc/helpers': 0.5.18
       algoliasearch: 5.68.0
-      algoliasearch-helper: 4.0.0(algoliasearch@5.68.0)
-      instantsearch-core: 1.0.0(algoliasearch@5.68.0)
+      algoliasearch-helper: 4.0.1(algoliasearch@5.68.0)
+      instantsearch-core: 1.0.1(algoliasearch@5.68.0)
       react: 19.3.1
       use-sync-external-store: 1.6.0(react@19.3.1)
 
-  react-instantsearch@8.0.0(algoliasearch@5.68.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-instantsearch@8.0.1(algoliasearch@5.68.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@swc/helpers': 0.5.18
       algoliasearch: 5.68.0
-      instantsearch-core: 1.0.0(algoliasearch@5.68.0)
-      instantsearch-ui-components: 1.0.0(algoliasearch@5.68.0)
+      instantsearch-core: 1.0.1(algoliasearch@5.68.0)
+      instantsearch-ui-components: 1.0.1(algoliasearch@5.68.0)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-instantsearch-core: 8.0.0(algoliasearch@5.68.0)(react@19.3.1)
+      react-instantsearch-core: 8.0.1(algoliasearch@5.68.0)(react@19.3.1)
 
   react-is@16.13.1: {}
 
