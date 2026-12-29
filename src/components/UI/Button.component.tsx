@@ -12,6 +12,8 @@ interface IButtonProps {
   href?: string;
   title?: string;
   selected?: boolean;
+  /** Set on toggle buttons only: tells screen readers whether the button is on. */
+  pressed?: boolean;
   type?: 'button' | 'submit' | 'reset';
 }
 
@@ -24,6 +26,7 @@ interface IButtonProps {
  * @param {ReactNode} children - Children for button
  * @param {boolean?} fullWidth - Whether the button should be full-width on mobile
  * @param {boolean?} selected - Whether the button is in a selected state
+ * @param {boolean?} pressed - On/off state of a toggle button
  * @returns {JSX.Element} - Rendered component
  */
 const Button = ({
@@ -35,6 +38,7 @@ const Button = ({
   href,
   title,
   selected = false,
+  pressed,
   type = 'button',
 }: IButtonProps) => {
   const getVariantClasses = (variant: TButtonVariant = 'primary') => {
@@ -60,7 +64,7 @@ const Button = ({
 
   if (href) {
     return (
-      <Link href={href} className={classes}>
+      <Link href={href} className={`inline-block text-center ${classes}`}>
         {children}
       </Link>
     );
@@ -73,6 +77,7 @@ const Button = ({
       disabled={buttonDisabled}
       className={classes}
       title={title}
+      aria-pressed={pressed}
     >
       {children}
     </button>

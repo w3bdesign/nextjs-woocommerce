@@ -24,8 +24,6 @@ export default defineConfig({
       exclude: [
         'src/tests/**',
         'src/types/**',
-        // Type-only module: no runtime code to cover.
-        'src/components/Animations/types/**',
         '**/__tests__/**',
         '**/*.d.ts',
         // Async Server Component shells are covered by Playwright instead.

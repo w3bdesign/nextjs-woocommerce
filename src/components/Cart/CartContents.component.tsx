@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { useCart } from '@/hooks/useCart';
@@ -28,9 +27,9 @@ const CartContents = () => {
           <h2 className="text-2xl font-semibold mb-4 text-text">
             Ingen produkter i handlekurven
           </h2>
-          <Link href="/produkter" passHref>
-            <Button variant="primary">Fortsett å handle</Button>
-          </Link>
+          <Button href="/produkter" variant="primary">
+            Fortsett å handle
+          </Button>
         </div>
       );
     }

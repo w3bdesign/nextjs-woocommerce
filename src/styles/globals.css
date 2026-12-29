@@ -88,6 +88,48 @@
 body {
   background-color: var(--color-surface);
   color: var(--color-text);
+
+  /* Brand colour for checkboxes and range sliders */
+  accent-color: var(--color-primary);
+}
+
+/* ─── Mobile menu (native popover, see Hamburger.component.tsx) ─── */
+
+#mobile-menu {
+  position: fixed;
+  inset: auto 0 94px; /* Just above the fixed Stickynav */
+  width: 100%;
+  max-height: calc(100dvh - 94px);
+  overflow: auto;
+  opacity: 0;
+  transition-property: opacity, translate, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-out;
+
+  /* Separate from the lines above, so older browsers still get the fade */
+  transition-behavior: allow-discrete;
+}
+
+#mobile-menu:popover-open {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #mobile-menu {
+    translate: 0 1rem;
+  }
+
+  #mobile-menu:popover-open {
+    translate: 0 0;
+
+    @starting-style {
+      translate: 0 1rem;
+    }
+  }
 }
 
 /* ─── Legacy layout overrides ─── */

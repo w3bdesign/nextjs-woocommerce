@@ -39,11 +39,11 @@ export type IVariationNodes = IVariationDetail;
  * @param {number} quantity // How many to add, 1 by default
  */
 
-/** Result of an add, reported to the parent so it can show a mobile status line. */
+/** Result of an add, reported to the parent so it can show a status line. */
 export type TAddToCartStatus = 'added' | 'error';
 
-/** How long the mobile "Lagt til" label and a mobile error stay before resetting. */
-const MOBILE_STATUS_MS = 4000;
+/** How long the mobile "Lagt til" label and the disabled button after an error last. */
+const STATUS_MS = 4000;
 
 /** Matches Tailwind's `max-md:` variant. */
 const isMobileViewport = () =>
@@ -59,7 +59,7 @@ const AddToCart = ({
   onStatusChange,
 }: ISingleProductProps & {
   quantity?: number;
-  /** Called after each add attempt. Used for the mobile-only status line. */
+  /** Called after each add attempt. Used for the status line. */
   onStatusChange?: (status: TAddToCartStatus) => void;
 }) => {
   const { isLoading: isCartLoading } = useCartStore();
@@ -87,7 +87,7 @@ const AddToCart = ({
     refetchQueries: [{ query: GET_CART }],
     onCompleted: () => {
       setJustAdded(true);
-      setTimeout(() => setJustAdded(false), MOBILE_STATUS_MS);
+      setTimeout(() => setJustAdded(false), STATUS_MS);
       onStatusChange?.('added');
       // Delayed refetch to ensure WooCommerce backend has settled
       setTimeout(() => {
@@ -98,10 +98,8 @@ const AddToCart = ({
     onError: () => {
       setRequestError(true);
       onStatusChange?.('error');
-      // On mobile the button comes back so the shopper can retry; desktop keeps it disabled
-      if (isMobileViewport()) {
-        setTimeout(() => setRequestError(false), MOBILE_STATUS_MS);
-      }
+      // The button comes back so the shopper can retry
+      setTimeout(() => setRequestError(false), STATUS_MS);
     },
   });
 

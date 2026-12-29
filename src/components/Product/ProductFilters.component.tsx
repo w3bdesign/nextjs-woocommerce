@@ -82,8 +82,8 @@ const ProductFilters = ({
   return (
     <div className="w-full md:w-64 shrink-0">
       <div className="bg-surface px-8 pb-8 sm:px-6 sm:pb-6 rounded-lg shadow-sm">
-        <div className="mb-8">
-          <h3 className="font-semibold mb-4 text-text">PRODUKT TYPE</h3>
+        <fieldset className="mb-8">
+          <legend className="font-semibold mb-4 text-text">PRODUKT TYPE</legend>
           <div className="space-y-2">
             {productTypes.map((type) => (
               <Checkbox
@@ -95,10 +95,10 @@ const ProductFilters = ({
               />
             ))}
           </div>
-        </div>
+        </fieldset>
 
-        <div className="mb-8">
-          <h3 className="font-semibold mb-4 text-text">PRIS</h3>
+        <fieldset className="mb-8">
+          <legend className="font-semibold mb-4 text-text">PRIS</legend>
           <RangeSlider
             id="price-range"
             label="Pris"
@@ -109,11 +109,11 @@ const ProductFilters = ({
             onChange={(value) => setPriceRange([priceRange[0], value])}
             formatValue={formatPrice}
           />
-        </div>
+        </fieldset>
 
         {sizes.length > 0 && (
-          <div className="mb-8">
-            <h3 className="font-semibold mb-4 text-text">STØRRELSE</h3>
+          <fieldset className="mb-8">
+            <legend className="font-semibold mb-4 text-text">STØRRELSE</legend>
             <div className="grid grid-cols-3 gap-2">
               {sizes.map((size) => (
                 <Button
@@ -121,17 +121,18 @@ const ProductFilters = ({
                   handleButtonClick={() => toggleSize(size)}
                   variant="filter"
                   selected={selectedSizeSet.has(size)}
+                  pressed={selectedSizeSet.has(size)}
                 >
                   {size}
                 </Button>
               ))}
             </div>
-          </div>
+          </fieldset>
         )}
 
         {colors.length > 0 && (
-          <div className="mb-8">
-            <h3 className="font-semibold mb-4 text-text">FARGE</h3>
+          <fieldset className="mb-8">
+            <legend className="font-semibold mb-4 text-text">FARGE</legend>
             <div className="grid grid-cols-3 gap-2">
               {colors.map((color) => (
                 <button
@@ -146,11 +147,12 @@ const ProductFilters = ({
                       : ''
                   }`}
                   title={color.name}
+                  aria-pressed={selectedColorSet.has(color.name)}
                   aria-label={`Filtrer etter farge: ${color.name}`}
                 />
               ))}
             </div>
-          </div>
+          </fieldset>
         )}
 
         <Button handleButtonClick={resetFilters} variant="reset">

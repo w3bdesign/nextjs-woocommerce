@@ -58,7 +58,7 @@ describe('CheckoutForm', () => {
   it('shows an empty-cart message when there is no cart', () => {
     const { refetch } = setup({ cart: null });
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Ingen produkter i handlekurven' }),
+      screen.getByRole('heading', { level: 2, name: 'Ingen produkter i handlekurven' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'BESTILL' })).not.toBeInTheDocument();
     expect(useCartQuery).toHaveBeenCalledWith({ clearEmptyCart: true });

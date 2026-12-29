@@ -121,7 +121,7 @@ does not install the WordPress plugin.
   - Apollo Client 4 with GraphQL
 - React Hook Form
 - Native HTML5 form validation
-- Animations with Motion and Animate.css
+- Animations with native CSS transitions
 - Loading UI with `loading.tsx`
 - Fully responsive design
 - Category and product listings (categories without products are hidden)

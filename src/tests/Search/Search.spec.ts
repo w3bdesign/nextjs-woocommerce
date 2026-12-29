@@ -52,6 +52,24 @@ test.describe('Search', () => {
     await expect(page.getByRole('button', { name: 'KJØP' })).toBeVisible();
   });
 
+  test('sends nothing to Algolia until the shopper types', async ({ page }) => {
+    const algolia = await mockAlgolia(page, { hits: [HIT] });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    expect(algolia.queries).toEqual([]);
+
+    await searchBox(page).fill('Test');
+    await expect(hitFor(page, TEST_PRODUCT.name)).toBeVisible();
+    expect(algolia.queries).toEqual(['Test']);
+  });
+
+  test('the search field has a Norwegian accessible name', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('searchbox', { name: 'Søk etter produkter', exact: true }),
+    ).toBeVisible();
+  });
+
   test('shows no hits for a search without results', async ({ page }) => {
     const algolia = await mockAlgolia(page, { hits: [HIT] });
     await page.goto('/');
@@ -104,6 +122,7 @@ test.describe('Search', () => {
       const pageError = page.waitForEvent('pageerror');
 
       await page.goto('/');
+      await searchBox(page).fill('Test');
 
       expect((await pageError).message).toContain(
         'Invalid Application-ID or API key',

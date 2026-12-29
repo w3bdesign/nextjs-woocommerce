@@ -1,15 +1,10 @@
 'use client';
 
-import { liteClient as algoliasearch } from 'algoliasearch/lite';
 import { InstantSearch, SearchBox, Hits, useSearchBox } from 'react-instantsearch';
 import { useState } from 'react';
 
 import SearchResults from '@/components/AlgoliaSearch/SearchResults.component';
-
-const searchClient = algoliasearch(
-  process.env.NEXT_PUBLIC_ALGOLIA_APP_ID ?? 'changeme',
-  process.env.NEXT_PUBLIC_ALGOLIA_PUBLIC_API_KEY ?? 'changeme',
-);
+import { searchClient } from '@/utils/algolia/searchClient';
 
 // https://www.algolia.com/doc/api-reference/widgets/instantsearch/react/
 
@@ -23,9 +18,9 @@ const CustomSearchBox = () => {
   return (
     <>
       <SearchBox
-        aria-label="Søk her"
         placeholder="Søk etter produkter"
         translations={{
+          inputAriaLabel: 'Søk etter produkter',
           submitButtonTitle: 'Søk',
           resetButtonTitle: 'Slett søketekst',
         }}

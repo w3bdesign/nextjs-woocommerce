@@ -10,6 +10,8 @@ import type { IDisplayProduct } from '@/types/product';
 
 interface IDisplayProductsProps {
   products: IDisplayProduct[];
+  /** Number of images to load right away. Leave out when the grid starts below the fold. */
+  eagerCount?: number;
 }
 
 /**
@@ -20,7 +22,10 @@ interface IDisplayProductsProps {
  * @returns {JSX.Element} - Rendered component
  */
 
-const DisplayProducts = ({ products }: IDisplayProductsProps) => (
+const DisplayProducts = ({
+  products,
+  eagerCount = 0,
+}: IDisplayProductsProps) => (
   <section className="container mx-auto bg-surface py-12 px-4 md:px-6 xl:px-8">
     <div
       id="product-container"
@@ -39,7 +44,7 @@ const DisplayProducts = ({ products }: IDisplayProductsProps) => (
             variations,
             stockStatus,
             stockQuantity,
-          }) => {
+          }, index) => {
             price = formatPrice(price);
             regularPrice = formatPrice(regularPrice);
             salePrice = formatPrice(salePrice);
@@ -48,40 +53,27 @@ const DisplayProducts = ({ products }: IDisplayProductsProps) => (
               <div key={slug} className="group">
                 <Link href={`/produkt/${encodeURIComponent(slug)}`}>
                   <div className="aspect-3/4 relative overflow-hidden bg-surface-alt">
-                    {image ? (
-                      <Image
-                        className="object-cover object-center transition duration-300 group-hover:scale-105"
-                        alt={name}
-                        src={
-                          image.sourceUrl ||
-                          process.env.NEXT_PUBLIC_PLACEHOLDER_SMALL_IMAGE_URL ||
-                          ''
-                        }
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                      />
-                    ) : (
-                      <Image
-                        className="object-cover object-center transition duration-300 group-hover:scale-105"
-                        alt={name}
-                        src={
-                          process.env.NEXT_PUBLIC_PLACEHOLDER_SMALL_IMAGE_URL ||
-                          ''
-                        }
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                      />
-                    )}
+                    <Image
+                      className="object-cover object-center transition duration-300 group-hover:scale-105"
+                      alt=""
+                      src={
+                        image?.sourceUrl ||
+                        process.env.NEXT_PUBLIC_PLACEHOLDER_SMALL_IMAGE_URL ||
+                        ''
+                      }
+                      fill
+                      loading={index < eagerCount ? 'eager' : 'lazy'}
+                      fetchPriority={
+                        eagerCount > 0 && index === 0 ? 'high' : undefined
+                      }
+                      sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
+                    />
                   </div>
-                </Link>
-                <Link href={`/produkt/${encodeURIComponent(slug)}`}>
-                  <span>
-                    <div className="mt-4">
-                      <p className="text-xl font-bold text-center cursor-pointer hover:text-primary transition-colors duration-200">
-                        {name}
-                      </p>
-                    </div>
-                  </span>
+                  <div className="mt-4">
+                    <p className="text-xl font-bold text-center cursor-pointer hover:text-primary transition-colors duration-200">
+                      {name}
+                    </p>
+                  </div>
                 </Link>
                 <div className="mt-2 text-center">
                   {onSale ? (

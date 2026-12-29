@@ -1,3 +1,4 @@
+import type { InputHTMLAttributes } from 'react';
 import { useFormContext } from 'react-hook-form';
 import type { RegisterOptions } from 'react-hook-form';
 
@@ -7,12 +8,15 @@ interface ICustomValidation {
   pattern?: string;
 }
 
-export interface IInputRootObject {
+export interface IInputRootObject
+  extends Pick<
+    InputHTMLAttributes<HTMLInputElement>,
+    'autoCapitalize' | 'autoComplete' | 'inputMode' | 'spellCheck'
+  > {
   inputLabel: string;
   inputName: string;
   customValidation: ICustomValidation;
   type?: string;
-  autoComplete?: string;
 }
 
 /**
@@ -45,14 +49,14 @@ const getValidationRules = (
  * @param {string} inputLabel - used for the display label
  * @param {string} inputName - the key of the value in the submitted data. Must be unique
  * @param {string} [type='text'] - the input type. defaults to text
- * @param {string} [autoComplete] - the autocomplete attribute for the input
+ * Any other prop (autoComplete, inputMode, ...) is passed on to the input.
  */
 export const InputField = ({
   customValidation,
   inputLabel,
   inputName,
   type,
-  autoComplete,
+  ...inputProps
 }: Readonly<IInputRootObject>) => {
   const { register, formState: { errors } } = useFormContext();
   const hasError = Object.hasOwn(errors, inputName);
@@ -75,7 +79,7 @@ export const InputField = ({
         id={inputName}
         placeholder={inputLabel}
         type={type ?? 'text'}
-        autoComplete={autoComplete}
+        {...inputProps}
         aria-invalid={hasError ? 'true' : 'false'}
         {...(hasError ? { 'aria-describedby': `${inputName}-error` } : {})}
         {...customValidation}

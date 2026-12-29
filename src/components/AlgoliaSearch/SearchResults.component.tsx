@@ -58,7 +58,7 @@ const SearchResults = ({
                 <span className="text-base font-bold text-error">
                   {formatPrice(sale_price)}
                 </span>
-                <span className="ml-2 text-base text-text-light line-through">
+                <span className="ml-2 text-base text-text-muted line-through">
                   {formatPrice(regular_price)}
                 </span>
               </>

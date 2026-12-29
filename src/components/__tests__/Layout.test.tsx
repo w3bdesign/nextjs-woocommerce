@@ -6,7 +6,6 @@ import type { ComponentType, FocusEventHandler } from 'react';
 import Providers from '@/app/providers';
 import AlgoliaSearchBox from '@/components/AlgoliaSearch/AlgoliaSearchBox.component';
 import MobileSearch from '@/components/AlgoliaSearch/MobileSearch.component';
-import FadeLeftToRight from '@/components/Animations/FadeLeftToRight.component';
 import Footer from '@/components/Footer/Footer.component';
 import Hero from '@/components/Index/Hero.component';
 import Layout from '@/components/Layout/Layout.component';
@@ -82,7 +81,9 @@ describe('Layout', () => {
 
   it('can hide the page title banner on mobile only', () => {
     render(<Layout title="Test Simple" hideTitleOnMobile />);
-    const banner = screen.getByRole('heading', { level: 1, name: 'Test Simple' }).closest('section');
+    // The product page has its own h1, so the banner is plain text
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    const banner = screen.getByText('Test Simple').closest('section');
     // max-md:hidden only applies below 768px, so desktop keeps the banner
     expect(banner).toHaveClass('max-md:hidden');
   });
@@ -95,6 +96,13 @@ describe('Layout', () => {
     );
     expect(screen.queryByRole('heading', { name: 'Hjem' })).not.toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveTextContent('Forside');
+  });
+
+  it.each(['Hjem', 'Produkter'])('starts with a skip link to the main content on %s', (title) => {
+    render(<Layout title={title} />);
+    const skipLink = screen.getAllByRole('link')[0];
+    expect(skipLink).toHaveTextContent('Hopp til hovedinnhold');
+    expect(skipLink).toHaveAttribute('href', `#${screen.getByRole('main').id}`);
   });
 
   it('has navigation links, cart links and a footer', () => {
@@ -126,13 +134,27 @@ describe('Hero', () => {
 });
 
 describe('SVGMobileSearchIcon', () => {
-  it('scrolls smoothly to the top', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ['smoothly', false, 'smooth'],
+    ['at once with reduced motion', true, 'auto'],
+  ])('scrolls %s to the search field and focuses it', (_case, matches, behavior) => {
+    vi.stubGlobal('matchMedia', () => ({ matches }));
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-    render(<SVGMobileSearchIcon />);
+    render(
+      <>
+        <MobileSearch />
+        <SVGMobileSearchIcon />
+      </>,
+    );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Scroll to top' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Søk' }));
 
-    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior });
+    expect(screen.getByPlaceholderText('Søk etter produkter')).toHaveFocus();
   });
 });
 
@@ -159,18 +181,6 @@ describe.each([
     rerender(<SearchComponent />);
     expect(screen.getByText('Test Simple')).toBeInTheDocument();
     expect(screen.getByRole('link')).toHaveAttribute('href', '/produkt/Test-Simple');
-  });
-});
-
-describe('FadeLeftToRight', () => {
-  it('renders its children with the given class and default stagger', () => {
-    render(
-      <FadeLeftToRight delay={0} animateNotReverse cssClass="menu">
-        <span>Item</span>
-      </FadeLeftToRight>,
-    );
-    expect(screen.getByTestId('fadelefttoright')).toHaveClass('menu');
-    expect(screen.getByText('Item')).toBeInTheDocument();
   });
 });
 

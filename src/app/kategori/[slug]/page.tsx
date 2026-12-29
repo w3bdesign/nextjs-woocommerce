@@ -58,7 +58,7 @@ export default async function CategoryPage({
 
   return (
     <Layout title={category.name}>
-      <DisplayProducts products={category.products?.nodes ?? []} />
+      <DisplayProducts products={category.products?.nodes ?? []} eagerCount={4} />
     </Layout>
   );
 }

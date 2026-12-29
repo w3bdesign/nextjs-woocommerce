@@ -1,162 +1,63 @@
 'use client';
 
-import { useReducer, useCallback, useRef, useEffect } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
-
-import FadeLeftToRight from '@/components/Animations/FadeLeftToRight.component';
-import FadeLeftToRightItem from '@/components/Animations/FadeLeftToRightItem.component';
 
 import LINKS from '@/utils/constants/LINKS';
 
 const hamburgerLine =
-  'h-1 w-10 my-1 rounded-full bg-white transition ease transform duration-200 not-sr-only';
-
-const opacityFull = 'opacity-100 group-hover:opacity-100';
-
-// --- Reducer ---
-
-interface HamburgerState {
-  isExpanded: boolean;
-  hidden: string;
-  isAnimating: boolean;
-}
-
-type HamburgerAction =
-  | { type: 'ANIMATION_END_EXPANDED' }
-  | { type: 'ANIMATION_END_COLLAPSED' }
-  | { type: 'TOGGLE' };
-
-const initialState: HamburgerState = {
-  isExpanded: false,
-  hidden: 'invisible',
-  isAnimating: false,
-};
-
-function hamburgerReducer(
-  state: HamburgerState,
-  action: HamburgerAction,
-): HamburgerState {
-
-  switch (action.type) {
-    case 'TOGGLE':
-      return state.isExpanded
-        ? { ...state, isExpanded: false, isAnimating: true }
-        : { ...state, isExpanded: true, hidden: '', isAnimating: true };
-    case 'ANIMATION_END_EXPANDED':
-      return { ...state, isAnimating: false };
-    case 'ANIMATION_END_COLLAPSED':
-      return { ...state, hidden: 'invisible', isAnimating: false };
-  }
-}
+  'pointer-events-none h-1 w-10 my-1 rounded-full bg-white transition ease transform duration-200';
 
 /**
- * Hamburger component used in mobile menu. Animates to a X when clicked
+ * Mobile menu: a hamburger button that animates to an X, and the menu it opens.
+ *
+ * The menu is a native popover, so the browser handles opening, Escape, tapping
+ * outside, focus and the button's expanded state. The entry and exit animation is
+ * in globals.css (`#mobile-menu`).
  * @function Hamburger
- * @param {MouseEventHandler<HTMLButtonElement>} onClick - onClick handler to respond to clicks
- * @param {boolean} isExpanded - Should the hamburger animate to a X?
  * @returns {JSX.Element} - Rendered component
  */
-
 const Hamburger = () => {
-  const [state, dispatch] = useReducer(hamburgerReducer, initialState);
-  const { isExpanded, hidden, isAnimating } = state;
-  const animationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-
-  useEffect(() => {
-    // Clear any existing timeout
-    if (animationTimeoutRef.current) {
-      clearTimeout(animationTimeoutRef.current);
-    }
-
-    if (!isAnimating) return;
-
-    const animationTimeout = setTimeout(() => {
-      dispatch(
-        isExpanded
-          ? { type: 'ANIMATION_END_EXPANDED' }
-          : { type: 'ANIMATION_END_COLLAPSED' },
-      );
-    }, 1000);
-    animationTimeoutRef.current = animationTimeout;
-
-    return () => clearTimeout(animationTimeout);
-  }, [isExpanded, isAnimating]);
-
-  const handleMobileMenuClick = useCallback(() => {
-    dispatch({ type: 'TOGGLE' });
-  }, []);
+  const menuRef = useRef<HTMLUListElement>(null);
+  // Only drives the X icon; the browser owns the real open state
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="z-50 md:hidden lg:hidden xl:hidden bg-primary-dark">
+    <div className="bg-primary-dark">
       <button
-        className={`flex flex-col w-16 rounded-sm justify-center items-center group ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
-        data-cy="hamburger"
+        className="flex flex-col w-16 rounded-sm justify-center items-center cursor-pointer"
         data-testid="hamburger"
-        onClick={handleMobileMenuClick}
-        aria-expanded={isExpanded}
-        disabled={isAnimating}
+        popoverTarget="mobile-menu"
         type="button"
       >
-        <span className="sr-only text-white text-2xl">Hamburger</span>
+        <span className="sr-only pointer-events-none">Meny</span>
         <span
-          data-testid="hamburgerline"
-          className={`${hamburgerLine} ${
-            isExpanded
-              ? 'rotate-45 translate-y-3 opacity-100 group-hover:opacity-100'
-              : opacityFull
-          }`}
+          className={`${hamburgerLine} ${isOpen ? 'rotate-45 translate-y-3' : ''}`}
         />
+        <span className={`${hamburgerLine} ${isOpen ? 'opacity-0' : ''}`} />
         <span
-          className={`${hamburgerLine} ${
-            isExpanded ? 'opacity-0' : opacityFull
-          }`}
-        />
-        <span
-          className={`${hamburgerLine} ${
-            isExpanded
-              ? '-rotate-45 -translate-y-3 opacity-100 group-hover:opacity-100'
-              : opacityFull
-          }`}
+          className={`${hamburgerLine} ${isOpen ? '-rotate-45 -translate-y-3' : ''}`}
         />
       </button>
-      <FadeLeftToRight
-        delay={0.2}
-        staggerDelay={0.2}
-        animateNotReverse={isExpanded}
+      <ul
+        ref={menuRef}
+        id="mobile-menu"
+        popover="auto"
+        className="text-center text-text bg-surface"
+        onToggle={(event) => setIsOpen(event.newState === 'open')}
       >
-        <div
-          id="mobile-menu"
-          aria-hidden={!isExpanded}
-          className={`absolute left-0 bottom-24 z-10 w-full text-center text-text bg-surface ${hidden}`}
-        >
-          <ul>
-            {LINKS.map(({ id, title, href }) => (
-              <FadeLeftToRightItem key={id} cssClass="block">
-                <li
-                  id="mobile-li"
-                  className="w-full p-4 border-t border-border border-solid rounded-md"
-                >
-                  <Link href={href} passHref>
-                    <button
-                      type="button"
-                      className="text-xl inline-block px-4 py-2 no-underline hover:text-black hover:underline bg-transparent border-none cursor-pointer"
-                      onClick={() => {
-                        if (!isAnimating) {
-                          dispatch({ type: 'TOGGLE' });
-                        }
-                      }}
-                    >
-                      {title}
-                    </button>
-                  </Link>
-                </li>
-              </FadeLeftToRightItem>
-            ))}
-          </ul>
-        </div>
-      </FadeLeftToRight>
+        {LINKS.map(({ id, title, href }) => (
+          <li key={id} className="border-t border-border">
+            <Link
+              href={href}
+              className="block p-6 text-xl hover:text-black hover:underline"
+              onClick={() => menuRef.current?.hidePopover()}
+            >
+              {title}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 };

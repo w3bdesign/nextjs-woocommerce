@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import SearchResults from '@/components/AlgoliaSearch/SearchResults.component';
@@ -100,7 +100,6 @@ describe('SearchResults', () => {
 
 describe('ProductCard', () => {
   const props = {
-    databaseId: 2,
     name: 'Test Simple',
     price: 'kr699.00',
     regularPrice: 'kr699.00',
@@ -109,19 +108,29 @@ describe('ProductCard', () => {
     image: { sourceUrl: '/card.jpg' },
   };
 
-  it('links the image and name to the product page', () => {
+  it('links the image and name to the product page once', () => {
     render(<ProductCard {...props} />);
-    const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(2);
-    for (const link of links) expect(link).toHaveAttribute('href', '/produkt/test-simple');
-    expect(screen.getByRole('img', { name: 'Test Simple' })).toHaveAttribute('src', '/card.jpg');
+    // One link around image and name; the image adds nothing to the link text
+    const link = screen.getByRole('link', { name: 'Test Simple' });
+    expect(link).toHaveAttribute('href', '/produkt/test-simple');
+    expect(within(link).getByRole('presentation')).toHaveAttribute('src', '/card.jpg');
     expect(screen.getByText('kr 699,00')).toBeInTheDocument();
+  });
+
+  it('loads its image lazily unless told otherwise', () => {
+    const { rerender } = render(<ProductCard {...props} />);
+    expect(screen.getByRole('presentation')).toHaveAttribute('loading', 'lazy');
+    expect(screen.getByRole('presentation')).not.toHaveAttribute('fetchpriority');
+
+    rerender(<ProductCard {...props} eager highPriority />);
+    expect(screen.getByRole('presentation')).toHaveAttribute('loading', 'eager');
+    expect(screen.getByRole('presentation')).toHaveAttribute('fetchpriority', 'high');
   });
 
   it('shows a placeholder without an image', () => {
     render(<ProductCard {...props} image={undefined} />);
     expect(screen.getByText('No image')).toBeInTheDocument();
-    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
   });
 
   it('shows the sale price next to the struck-through regular price', () => {
@@ -155,6 +164,9 @@ describe('StockLabel', () => {
 });
 
 describe('DisplayProducts', () => {
+  const cardImage = (name: string) =>
+    within(screen.getByRole('link', { name })).getByRole('presentation');
+
   const product = (overrides: Partial<IDisplayProduct>): IDisplayProduct =>
     ({
       name: 'Product',
@@ -204,14 +216,28 @@ describe('DisplayProducts', () => {
       />,
     );
 
-    expect(screen.getAllByRole('link', { name: 'Shirt' })[0]).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Shirt' })).toHaveAttribute(
       'href',
       '/produkt/bl%C3%A5%20skjorte',
     );
-    expect(screen.getByRole('img', { name: 'Shirt' })).toHaveAttribute('src', '/p.jpg');
-    expect(screen.getByRole('img', { name: 'No image' })).toHaveAttribute('src', '/placeholder.jpg');
-    expect(screen.getByRole('img', { name: 'Empty url' })).toHaveAttribute('src', '/placeholder.jpg');
+    expect(cardImage('Shirt')).toHaveAttribute('src', '/p.jpg');
+    expect(cardImage('No image')).toHaveAttribute('src', '/placeholder.jpg');
+    expect(cardImage('Empty url')).toHaveAttribute('src', '/placeholder.jpg');
     expect(screen.getAllByText('kr 100,00')).toHaveLength(3);
+  });
+
+  it('loads only the first images eagerly, and only when asked to', () => {
+    const products = ['a', 'b', 'c'].map((slug) => product({ name: slug, slug }));
+    const loading = () =>
+      screen.getAllByRole('presentation').map((img) => img.getAttribute('loading'));
+
+    const { rerender } = render(<DisplayProducts products={products} />);
+    expect(loading()).toEqual(['lazy', 'lazy', 'lazy']);
+
+    rerender(<DisplayProducts products={products} eagerCount={2} />);
+    expect(loading()).toEqual(['eager', 'eager', 'lazy']);
+    expect(screen.getAllByRole('presentation')[0]).toHaveAttribute('fetchpriority', 'high');
+    expect(screen.getAllByRole('presentation')[1]).not.toHaveAttribute('fetchpriority');
   });
 
   it('leaves the image source empty when no placeholder is configured', () => {
@@ -229,7 +255,7 @@ describe('DisplayProducts', () => {
     );
 
     for (const name of ['No image', 'Empty url']) {
-      expect(screen.getByRole('img', { name }).getAttribute('src') ?? '').toBe('');
+      expect(cardImage(name).getAttribute('src') ?? '').toBe('');
     }
     consoleError.mockRestore();
   });

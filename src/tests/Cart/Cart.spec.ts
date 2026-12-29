@@ -63,16 +63,14 @@ test.describe('Cart flow', () => {
     ).toHaveValue('1');
 
     // Proceed to checkout
-    await page.getByRole('button', { name: 'GÅ TIL KASSE' }).click();
+    await page.getByRole('link', { name: 'GÅ TIL KASSE' }).click();
     await expect(page).toHaveURL(/\/kasse$/);
     await expect(
       page.getByRole('heading', { name: 'Kasse', exact: true, level: 1 }),
     ).toBeVisible();
     await expect(cartRow).toBeVisible();
-    // Checkout page hides the "go to checkout" button (pathname check)
-    await expect(
-      page.getByRole('button', { name: 'GÅ TIL KASSE' }),
-    ).toHaveCount(0);
+    // Checkout page hides the "go to checkout" link (pathname check)
+    await expect(page.getByText('GÅ TIL KASSE')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'BESTILL' })).toBeVisible();
   });
 
@@ -202,7 +200,7 @@ test.describe('Cart flow', () => {
     await expect(page.getByRole('button', { name: 'GÅ TIL KASSE' })).toBeDisabled();
 
     // Once confirmed: the server's cart is shown, checkout is open again
-    await expect(page.getByRole('button', { name: 'GÅ TIL KASSE' })).toBeEnabled({
+    await expect(page.getByRole('link', { name: 'GÅ TIL KASSE' })).toBeVisible({
       timeout: 5000,
     });
     await expect(quantity).toHaveValue('3');

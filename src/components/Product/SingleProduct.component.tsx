@@ -81,6 +81,8 @@ const ProductImage = ({
         src={getImageSrc(image)}
         alt={alt}
         fill
+        loading="eager"
+        fetchPriority="high"
         sizes="(max-width: 768px) 100vw, 672px"
         className="object-cover object-center transition duration-300 group-hover:scale-105 max-md:group-hover:scale-100"
       />
@@ -114,7 +116,7 @@ const PriceDisplay = ({
       <span className="sr-only md:hidden">Nå</span>
       <p className="text-xl font-bold text-error">{currentPrice}</p>
       <span className="sr-only md:hidden">Før</span>
-      <p className="text-xl text-text-light line-through max-md:text-base max-md:text-text-muted">
+      <p className="text-xl text-text-muted line-through max-md:text-base">
         {originalPrice}
       </p>
     </div>
@@ -197,7 +199,7 @@ const ProductDetails = ({
   const clampedQuantity =
     maxQuantity === undefined ? quantity : Math.min(quantity, maxQuantity);
 
-  // Mobile-only status line under the buy row, cleared after a few seconds
+  // Status line under the buy row, cleared after a few seconds
   const [cartStatus, setCartStatus] = useState<TAddToCartStatus | null>(null);
   const statusTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const showCartStatus = (status: TAddToCartStatus) => {
@@ -267,7 +269,7 @@ const ProductDetails = ({
           </div>
         </div>
         {/* <output> is the result of the shopper's action; aria-live makes every screen reader announce it */}
-        <output aria-live="polite" className="md:hidden block text-sm">
+        <output aria-live="polite" className="block text-sm">
           {cartStatus === 'added' && (
             <span className="mt-2 flex flex-wrap items-baseline gap-x-2 text-text">
               {clampedQuantity} × {product.name} er lagt i handlekurven.
