@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 import Button from '@/components/UI/Button.component';
 import { formatPrice } from '@/utils/functions/price';
 
@@ -36,11 +34,9 @@ const CartSummary = ({
             </Button>
           </div>
         ) : (
-          <Link href="/kasse" passHref className="w-full md:w-auto">
-            <Button variant="primary" fullWidth>
-              GÅ TIL KASSE
-            </Button>
-          </Link>
+          <Button href="/kasse" variant="primary" fullWidth>
+            GÅ TIL KASSE
+          </Button>
         )}
       </div>
     )}

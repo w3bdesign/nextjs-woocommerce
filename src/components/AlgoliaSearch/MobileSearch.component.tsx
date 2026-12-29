@@ -1,15 +1,10 @@
 'use client';
 
-import { liteClient as algoliasearch } from 'algoliasearch/lite';
 import { InstantSearch, SearchBox, Hits, useSearchBox } from 'react-instantsearch';
 import { useState } from 'react';
 
 import SearchResults from '@/components/AlgoliaSearch/SearchResults.component';
-
-const searchClient = algoliasearch(
-  process.env.NEXT_PUBLIC_ALGOLIA_APP_ID ?? 'changethis',
-  process.env.NEXT_PUBLIC_ALGOLIA_PUBLIC_API_KEY ?? 'changethis',
-);
+import { searchClient } from '@/utils/algolia/searchClient';
 
 /**
  * Custom SearchBox wrapper to track query state
@@ -23,6 +18,7 @@ const CustomSearchBox = () => {
       <SearchBox
         placeholder="Søk etter produkter"
         translations={{
+          inputAriaLabel: 'Søk etter produkter',
           submitButtonTitle: 'Søk',
           resetButtonTitle: 'Slett søketekst',
         }}
@@ -44,7 +40,7 @@ const CustomSearchBox = () => {
  */
 const MobileSearch = () => {
   return (
-    <div className="mt-4 md:hidden">
+    <div id="mobile-search" className="mt-4 md:hidden">
       <InstantSearch
         indexName={process.env.NEXT_PUBLIC_ALGOLIA_INDEX_NAME ?? 'changeme'}
         searchClient={searchClient}

@@ -159,7 +159,7 @@ describe('AddToCart', () => {
     vi.unstubAllGlobals();
   });
 
-  it('reports a failure and re-enables the button on mobile only', () => {
+  it('reports a failure and re-enables the button on mobile', () => {
     vi.useFakeTimers();
     const onStatusChange = vi.fn();
     vi.stubGlobal('matchMedia', () => ({ matches: false })); // below md
@@ -176,14 +176,15 @@ describe('AddToCart', () => {
     vi.unstubAllGlobals();
   });
 
-  it('keeps the button disabled after a failure on desktop', () => {
+  it('re-enables the button after a failure on desktop too', () => {
     vi.useFakeTimers();
     vi.stubGlobal('matchMedia', () => ({ matches: true })); // md and up
     setup();
 
     act(() => lastOptions().onError());
-    act(() => vi.advanceTimersByTime(10000));
     expect(screen.getByRole('button')).toBeDisabled();
+    act(() => vi.advanceTimersByTime(4000));
+    expect(screen.getByRole('button')).toBeEnabled();
     vi.unstubAllGlobals();
   });
 

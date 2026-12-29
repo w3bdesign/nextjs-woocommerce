@@ -35,7 +35,7 @@ export interface MockAlgoliaOptions {
 }
 
 export interface MockAlgolia {
-  /** Every query string the page searched for, in order (includes the initial empty one). */
+  /** Every query string the page searched for, in order (empty searches are never sent). */
   queries: string[];
   /** Index names the page searched in. */
   indexNames: string[];

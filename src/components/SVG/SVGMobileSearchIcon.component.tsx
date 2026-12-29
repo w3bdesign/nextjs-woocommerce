@@ -2,15 +2,20 @@
 
 /**
  * The SVG that we use for search in the navbar for mobile.
- * Also includes logic for closing and opening the search form.
+ * Scrolls up to the search field at the top of the page and focuses it.
  */
 
 // Pure function moved to module scope to avoid rebuilding on every render
-const scrollToTop = () => {
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth',
-  });
+const goToSearch = () => {
+  const reduceMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+
+  // Focus during the click itself, or iOS does not open the keyboard
+  document
+    .querySelector<HTMLInputElement>('#mobile-search input')
+    ?.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
 };
 
 const SVGMobileSearchIcon = () => {
@@ -19,8 +24,8 @@ const SVGMobileSearchIcon = () => {
       <button
         type="button"
         className="cursor-pointer bg-transparent border-none p-0"
-        onClick={scrollToTop}
-        aria-label="Scroll to top"
+        onClick={goToSearch}
+        aria-label="Søk"
       >
         <svg
           fill="#fff"

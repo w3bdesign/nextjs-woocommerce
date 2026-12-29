@@ -44,7 +44,7 @@ const renderList = () => {
   return userEvent.setup();
 };
 
-const heading = () => screen.getByRole('heading', { level: 1 });
+const heading = () => screen.getByRole('heading', { level: 2 });
 const productNames = () =>
   screen
     .getAllByRole('link')
@@ -75,6 +75,30 @@ describe('ProductList', () => {
     expect(screen.getByRole('button', { name: 'L' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Filtrer etter farge: Blå' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Filtrer etter farge: Rød' })).toBeInTheDocument();
+  });
+
+  it('groups the filters under their names', () => {
+    renderList();
+    for (const name of ['PRODUKT TYPE', 'PRIS', 'STØRRELSE', 'FARGE']) {
+      expect(screen.getByRole('group', { name })).toBeInTheDocument();
+    }
+  });
+
+  it('tells screen readers which filters are on and how many products match', async () => {
+    const user = renderList();
+    const size = screen.getByRole('button', { name: 'L' });
+    const colour = screen.getByRole('button', { name: 'Filtrer etter farge: Rød' });
+    expect(size).toHaveAttribute('aria-pressed', 'false');
+    expect(colour).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('status')).toHaveTextContent('Viser 3 av 3 produkter');
+
+    await user.click(size);
+    await user.click(colour);
+    expect(size).toHaveAttribute('aria-pressed', 'true');
+    expect(colour).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent('Viser 1 av 3 produkter');
+    // Not a toggle, so it has no pressed state
+    expect(screen.getByRole('button', { name: 'Resett filter' })).not.toHaveAttribute('aria-pressed');
   });
 
   it('sorts products by price and newest', async () => {

@@ -1,9 +1,20 @@
-export const INPUT_FIELDS = [
+import type { IInputRootObject } from '@/components/Input/InputField.component';
+
+interface ICheckoutField
+  extends Pick<IInputRootObject, 'customValidation' | 'autoComplete' | 'inputMode'> {
+  id: number;
+  label: string;
+  name: string;
+  type: string;
+}
+
+// Names have no minimum length: Li, Per and Ola are all real names
+export const INPUT_FIELDS: ICheckoutField[] = [
   {
     id: 0,
     label: 'Fornavn',
     name: 'firstName',
-    customValidation: { required: true, minLength: 4 },
+    customValidation: { required: true },
     type: 'text',
     autoComplete: 'given-name',
   },
@@ -11,7 +22,7 @@ export const INPUT_FIELDS = [
     id: 1,
     label: 'Etternavn',
     name: 'lastName',
-    customValidation: { required: true, minLength: 4 },
+    customValidation: { required: true },
     type: 'text',
     autoComplete: 'family-name',
   },
@@ -21,7 +32,7 @@ export const INPUT_FIELDS = [
     name: 'address1',
     customValidation: { required: true, minLength: 4 },
     type: 'text',
-    autoComplete: 'street-address',
+    autoComplete: 'address-line1',
   },
   {
     id: 3,
@@ -30,6 +41,7 @@ export const INPUT_FIELDS = [
     customValidation: { required: true, minLength: 4, pattern: '[+0-9]{4,6}' },
     type: 'text',
     autoComplete: 'postal-code',
+    inputMode: 'numeric',
   },
   {
     id: 4,

@@ -5,7 +5,6 @@ import type { IProductStock } from '@/types/product';
 import { formatPrice } from '@/utils/functions/price';
 
 interface ProductCardProps extends IProductStock {
-  databaseId: number;
   name: string;
   price: string;
   regularPrice: string;
@@ -15,10 +14,13 @@ interface ProductCardProps extends IProductStock {
   image?: {
     sourceUrl?: string;
   };
+  /** Load the image right away, for cards visible without scrolling. */
+  eager?: boolean;
+  /** Fetch the image before other images. Use for one card per page at most. */
+  highPriority?: boolean;
 }
 
 const ProductCard = ({
-  databaseId,
   name,
   price,
   regularPrice,
@@ -28,6 +30,8 @@ const ProductCard = ({
   image,
   stockStatus,
   stockQuantity,
+  eager = false,
+  highPriority = false,
 }: ProductCardProps) => {
   const formattedPrice = formatPrice(price);
   const formattedRegularPrice = formatPrice(regularPrice);
@@ -35,26 +39,24 @@ const ProductCard = ({
 
   return (
     <div className="group">
-      <div className="aspect-3/4 overflow-hidden bg-surface-alt relative">
-        <Link href={`/produkt/${slug}`}>
+      <Link href={`/produkt/${slug}`}>
+        <div className="aspect-3/4 overflow-hidden bg-surface-alt relative">
           {image?.sourceUrl ? (
             <Image
               src={image.sourceUrl}
-              alt={name}
+              alt=""
               fill
               className="w-full h-full object-cover object-center transition duration-300 group-hover:scale-105"
-              priority={databaseId === 1}
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              loading={eager ? 'eager' : 'lazy'}
+              fetchPriority={highPriority ? 'high' : undefined}
+              sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
             />
           ) : (
             <div className="h-full w-full bg-surface-alt flex items-center justify-center">
-              <span className="text-text-light">No image</span>
+              <span className="text-text-muted">No image</span>
             </div>
           )}
-        </Link>
-      </div>
-
-      <Link href={`/produkt/${slug}`}>
+        </div>
         <div className="mt-4">
           <p className="text-xl font-bold text-center cursor-pointer hover:text-primary transition-colors duration-200">
             {name}

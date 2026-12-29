@@ -16,6 +16,32 @@ const visibleProductLink = (page: import('@playwright/test').Page) =>
   page.locator('a[href^="/produkt/"]').filter({ visible: true }).first();
 
 test.describe('Routes', () => {
+  for (const path of ['/produkter', productPath(), categoryPath(), '/kasse']) {
+    test(`${path} has exactly one h1`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('h1')).toHaveCount(1);
+    });
+  }
+
+  test('sends the security headers', async ({ request }) => {
+    const headers = (await request.get('/')).headers();
+    expect(headers['content-security-policy']).toBe("frame-ancestors 'none'");
+    expect(headers['x-frame-options']).toBe('DENY');
+    expect(headers['x-content-type-options']).toBe('nosniff');
+    expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
+    expect(headers['permissions-policy']).toContain('camera=()');
+  });
+
+  test('the skip link moves focus past the header', async ({ page }) => {
+    await page.goto('/produkter');
+    await page.keyboard.press('Tab');
+    const skipLink = page.getByRole('link', { name: 'Hopp til hovedinnhold' });
+    await expect(skipLink).toBeFocused();
+    await expect(skipLink).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+  });
+
   test('/ responds 200 and renders hero and products', async ({ page }) => {
     const response = await page.goto('/');
     expect(response?.status()).toBe(200);
@@ -99,5 +125,14 @@ test.describe('Routes', () => {
     ).toBeVisible();
     await expect(page.getByLabel('Brukernavn eller e-post')).toBeVisible();
     await expect(page.getByLabel('Passord')).toBeVisible();
+    // Lets password managers fill in the form
+    await expect(page.getByLabel('Brukernavn eller e-post')).toHaveAttribute(
+      'autocomplete',
+      'username',
+    );
+    await expect(page.getByLabel('Passord')).toHaveAttribute(
+      'autocomplete',
+      'current-password',
+    );
   });
 });

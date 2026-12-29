@@ -54,6 +54,8 @@ describe('Billing', () => {
     expect(postcode).toHaveAttribute('minLength', '4');
     expect(postcode).toHaveAttribute('pattern', '[+0-9]{4,6}');
     expect(postcode).toHaveAttribute('autoComplete', 'postal-code');
+    expect(postcode).toHaveAttribute('inputMode', 'numeric');
+    expect(field('Adresse')).toHaveAttribute('autoComplete', 'address-line1');
   });
 
   it('submits the entered data together with the cod payment method', async () => {
@@ -88,6 +90,15 @@ describe('Billing', () => {
       expect(field(label)).toHaveAttribute('aria-describedby', `${name}-error`);
     }
     expect(handleFormSubmit).not.toHaveBeenCalled();
+  });
+
+  it('accepts short names', async () => {
+    const { handleFormSubmit, user } = renderBilling();
+
+    await fillForm(user, { Fornavn: 'Li', Etternavn: 'Bo' });
+    await submit(user);
+
+    await waitFor(() => expect(handleFormSubmit).toHaveBeenCalledOnce());
   });
 
   it('enforces the minimum length', async () => {

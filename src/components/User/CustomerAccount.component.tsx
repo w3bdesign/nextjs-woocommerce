@@ -28,16 +28,16 @@ const CustomerAccount = () => {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-4 text-text">Mine ordre</h1>
+      <h2 className="text-2xl font-semibold mb-4 text-text">Mine ordre</h2>
       {orders && orders.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="min-w-full bg-surface">
             <thead>
               <tr>
-                <th className="py-2 px-4 border-b">Ordrenummer</th>
-                <th className="py-2 px-4 border-b">Dato</th>
-                <th className="py-2 px-4 border-b">Status</th>
-                <th className="py-2 px-4 border-b">Total</th>
+                <th scope="col" className="py-2 px-4 border-b">Ordrenummer</th>
+                <th scope="col" className="py-2 px-4 border-b">Dato</th>
+                <th scope="col" className="py-2 px-4 border-b">Status</th>
+                <th scope="col" className="py-2 px-4 border-b">Total</th>
               </tr>
             </thead>
             <tbody>
@@ -45,7 +45,7 @@ const CustomerAccount = () => {
                 <tr key={order.id}>
                   <td className="py-2 px-4 border-b">{order.orderNumber}</td>
                   <td className="py-2 px-4 border-b" suppressHydrationWarning>
-                    {new Date(order.date).toLocaleDateString()}
+                    {new Date(order.date).toLocaleDateString('nb-NO')}
                   </td>
                   <td className="py-2 px-4 border-b">{order.status}</td>
                   <td className="py-2 px-4 border-b">{order.total}</td>

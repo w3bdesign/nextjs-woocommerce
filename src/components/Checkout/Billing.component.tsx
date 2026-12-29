@@ -50,7 +50,7 @@ const Billing = ({ handleFormSubmit, isSubmitDisabled = false }: IBillingProps) 
       <FormProvider {...methods}>
         <form onSubmit={methods.handleSubmit(handleFormSubmit)} noValidate>
           <div className="mx-auto lg:w-1/2 flex flex-wrap">
-            {INPUT_FIELDS.map(({ id, label, name, customValidation, type, autoComplete }) => (
+            {INPUT_FIELDS.map(({ id, label, name, customValidation, type, autoComplete, inputMode }) => (
               <InputField
                 key={id}
                 inputLabel={label}
@@ -58,6 +58,7 @@ const Billing = ({ handleFormSubmit, isSubmitDisabled = false }: IBillingProps) 
                 customValidation={customValidation}
                 type={type}
                 autoComplete={autoComplete}
+                inputMode={inputMode}
               />
             ))}
             <OrderButton disabled={isSubmitDisabled} />

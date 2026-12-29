@@ -213,7 +213,7 @@ describe('SingleProduct', () => {
     // An <output> live region, announced politely by screen readers
     expect(status.tagName).toBe('OUTPUT');
     expect(status).toHaveAttribute('aria-live', 'polite');
-    expect(status).toHaveClass('md:hidden');
+    expect(status).not.toHaveClass('md:hidden');
     expect(status).toBeEmptyDOMElement();
 
     act(() => lastAddToCartProps()?.onStatusChange?.('added'));

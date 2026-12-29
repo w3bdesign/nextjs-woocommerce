@@ -13,7 +13,8 @@ const Hero = () => (
         src="/images/hero.jpg"
         alt="Stripete Zig Zag puter i varme farger, arrangert på en sofa"
         fill
-        priority
+        loading="eager"
+        fetchPriority="high"
         sizes="100vw"
         className="object-cover object-center"
         quality={90}

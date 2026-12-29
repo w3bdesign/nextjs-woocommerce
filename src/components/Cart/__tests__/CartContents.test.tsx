@@ -54,6 +54,8 @@ describe('CartContents', () => {
       screen.getByRole('heading', { name: 'Ingen produkter i handlekurven' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link')).toHaveAttribute('href', '/produkter');
+    // A button inside a link is invalid HTML and two tab stops
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('lists every cart item with the subtotal and checkout link', () => {
@@ -78,7 +80,7 @@ describe('CartContents', () => {
     mockCart({ items: [item('a', 'Shirt')], subtotal: 'kr100.00' });
     render(<CartContents />);
 
-    expect(screen.queryByRole('button', { name: 'GÅ TIL KASSE' })).not.toBeInTheDocument();
+    expect(screen.queryByText('GÅ TIL KASSE')).not.toBeInTheDocument();
   });
 
   it('passes quantity changes for the right cart key to setQuantity', async () => {

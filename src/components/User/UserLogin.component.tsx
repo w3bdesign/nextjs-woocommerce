@@ -55,12 +55,16 @@ const UserLogin = () => {
               inputName="username"
               inputLabel="Brukernavn eller e-post"
               type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
               customValidation={{ required: true }}
             />
             <InputField
               inputName="password"
               inputLabel="Passord"
               type="password"
+              autoComplete="current-password"
               customValidation={{ required: true }}
             />
 
