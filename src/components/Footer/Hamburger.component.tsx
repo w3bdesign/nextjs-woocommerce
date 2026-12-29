@@ -5,8 +5,6 @@ import Link from 'next/link';
 
 import LINKS from '@/utils/constants/LINKS';
 
-// The spans in the button ignore the pointer, so the button itself is clicked.
-// Otherwise Safari's Tab key skips the open menu, and Escape loses focus.
 const hamburgerLine =
   'pointer-events-none h-1 w-10 my-1 rounded-full bg-white transition ease transform duration-200';
 
