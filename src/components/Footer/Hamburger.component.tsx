@@ -5,8 +5,10 @@ import Link from 'next/link';
 
 import LINKS from '@/utils/constants/LINKS';
 
+// The spans in the button ignore the pointer, so the button itself is clicked.
+// Otherwise Safari's Tab key skips the open menu, and Escape loses focus.
 const hamburgerLine =
-  'h-1 w-10 my-1 rounded-full bg-white transition ease transform duration-200';
+  'pointer-events-none h-1 w-10 my-1 rounded-full bg-white transition ease transform duration-200';
 
 /**
  * Mobile menu: a hamburger button that animates to an X, and the menu it opens.
@@ -30,7 +32,7 @@ const Hamburger = () => {
         popoverTarget="mobile-menu"
         type="button"
       >
-        <span className="sr-only">Meny</span>
+        <span className="sr-only pointer-events-none">Meny</span>
         <span
           className={`${hamburgerLine} ${isOpen ? 'rotate-45 translate-y-3' : ''}`}
         />
