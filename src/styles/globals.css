@@ -88,6 +88,7 @@
 body {
   background-color: var(--color-surface);
   color: var(--color-text);
+
   /* Brand colour for checkboxes and range sliders */
   accent-color: var(--color-primary);
 }
@@ -104,6 +105,7 @@ body {
   transition-property: opacity, translate, display, overlay;
   transition-duration: 0.2s;
   transition-timing-function: ease-out;
+
   /* Separate from the lines above, so older browsers still get the fade */
   transition-behavior: allow-discrete;
 }
