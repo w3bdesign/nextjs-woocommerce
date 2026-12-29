@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
   experimental: {
     useTypeScriptCli: true,
   },
-  headers: async () => [{ source: '/:path*', headers: securityHeaders }],
+  headers: () => [{ source: '/:path*', headers: securityHeaders }],
   images: {
     qualities: [75, 90],
     remotePatterns: [
