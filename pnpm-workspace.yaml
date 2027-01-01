@@ -12,6 +12,6 @@ minimumReleaseAge: 4320
 # trustPolicy: no-downgrade
 
 overrides:
-  postcss: "^8.5.26"
-  sharp: "^0.35.3"
-  nanoid: "^6.0.1"
+  postcss: "^8.5.35"
+  sharp: "^0.35.6"
+  nanoid: "^6.0.2"
